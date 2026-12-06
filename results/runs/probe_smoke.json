@@ -1,0 +1,116 @@
+{
+  "artifact": "results/runs/probe_smoke.json",
+  "label": "SYNTHETIC_SMOKE_TEST_NOT_BIOLOGICAL_EVIDENCE",
+  "generated_utc": "2026-12-06",
+  "environment": {
+    "python": "3.12.10",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.9.1"
+  },
+  "baselines_synthetic_linear": {
+    "n_train": 70,
+    "n_test": 30,
+    "target": "y = Xw + 0.01 noise",
+    "pearson_pred_vs_y_test": {
+      "embed_ridge": 0.9999696873208711,
+      "embed_gbm": 0.8645646206080396,
+      "embed_knn": 0.756306309710522
+    }
+  },
+  "probe_ridge_synthetic_linear": {
+    "pearson_pred_vs_y_test": 0.9999806527104257,
+    "scaler_mean_matches_train": true
+  },
+  "spearman_hand_example": {
+    "pred": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "target": [
+      2,
+      1,
+      4,
+      3,
+      5
+    ],
+    "expected_rho": 0.8,
+    "observed_rho": 0.7999999999999999,
+    "observed_pvalue": 0.10408803866182788,
+    "n": 5
+  },
+  "bootstrap": {
+    "values": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "n_resamples": 10000,
+    "seed": 0,
+    "ci": [
+      0.18,
+      0.42000000000000004
+    ],
+    "reproducible": true
+  },
+  "paired_wilcoxon_cliffs_delta": {
+    "a": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "b": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "pvalue": 0.03125,
+    "statistic": 0.0,
+    "cliff_delta": 1.0,
+    "n": 6
+  },
+  "conformal_synthetic_heteroscedastic": {
+    "alpha": 0.1,
+    "global_q": 1.017486474381074,
+    "global_in_sample_coverage": 0.9027027027027027,
+    "coverage_by_stratum": [
+      {
+        "group": "high",
+        "n": 120,
+        "strategy": "stratified",
+        "q": 6.903621302135965,
+        "width": 13.80724260427193,
+        "coverage": 0.9166666666666666
+      },
+      {
+        "group": "low",
+        "n": 800,
+        "strategy": "stratified",
+        "q": 0.3317327201630369,
+        "width": 0.6634654403260738,
+        "coverage": 0.9025
+      },
+      {
+        "group": "tiny",
+        "n": 5,
+        "strategy": "dropped_use_global",
+        "q": 1.017486474381074,
+        "width": 2.034972948762148,
+        "coverage": 0.8
+      }
+    ],
+    "notes": "Per-stratum coverage is in-sample (calibration and evaluation use the same rows) and therefore optimistic. Marginal coverage is NOT guaranteed conditional on a stratum unless calibration is done within that stratum; small strata are dropped and fall back to the global interval."
+  }
+}

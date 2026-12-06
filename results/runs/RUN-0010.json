@@ -1,0 +1,1046 @@
+{
+  "artifact": "results/runs/RUN-0010.json",
+  "calibration": {
+    "global_q": 51.72780622223902,
+    "global_width": 103.45561244447804,
+    "n_calibration": 6000,
+    "stratum_n_calibration": {
+      "Eukaryote": 800,
+      "Mammal": 2000,
+      "Other": 200,
+      "Prokaryote": 1600,
+      "Virus": 1400
+    },
+    "stratum_q": {
+      "Eukaryote": 12824.68342503671,
+      "Mammal": 7.677392127004408,
+      "Other": 5.348815214020796,
+      "Prokaryote": 8.501884435731478,
+      "Virus": 8.826115596731476
+    }
+  },
+  "config": {
+    "alpha": 0.1,
+    "calibration": "split conformal on the random-split validation rows",
+    "eval_rows_per_assay_cap": 200,
+    "evaluation": "held-out random test rows (in-distribution) and identity_0.5 held-out-assay rows (shift)",
+    "identity_bins": [
+      0.0,
+      0.3,
+      0.5,
+      0.7,
+      0.9,
+      1.0001
+    ],
+    "model": "kmer_gbm",
+    "model_seed": 0,
+    "nominal_coverage": 0.9,
+    "sequence_truncation_residues": 384,
+    "split_seed": 0,
+    "stage": "conformal_h7",
+    "stratification": "provenance (organism-derived taxon)",
+    "train_row_cap": 3000
+  },
+  "config_drift_note": "Executed values recorded in this JSON are authoritative; configs/*.yaml may lag and were not modified to match observed results.",
+  "config_hash": "31b302179c6e80585a524bf73329d0d21f64305c6cba91761999468cb112666c",
+  "data_fingerprint": "a306061dc879b75f50132f95e75bac640ef8318dbd6a8d95c0a6692ef29aab95",
+  "data_verification": {
+    "assays": 30,
+    "columns": [
+      "assay_id",
+      "sequence",
+      "mutant",
+      "mutant_position",
+      "mutant_aa",
+      "wt_aa",
+      "score",
+      "score_bin",
+      "organism",
+      "taxon",
+      "family_label"
+    ],
+    "family_labels": {
+      "Activity": 12000,
+      "Binding": 4000,
+      "OrganismalFitness": 32000,
+      "Stability": 12000
+    },
+    "files_checked": 13,
+    "integrity": {
+      "column_count": 11,
+      "columns": [
+        "assay_id",
+        "sequence",
+        "mutant",
+        "mutant_position",
+        "mutant_aa",
+        "wt_aa",
+        "score",
+        "score_bin",
+        "organism",
+        "taxon",
+        "family_label"
+      ],
+      "duplicate_sequence_count": 7628,
+      "duplicate_sequence_fraction": 0.127133,
+      "hard_failures": [],
+      "missing_columns": [],
+      "nan_counts": {
+        "assay_id": 0,
+        "family_label": 0,
+        "mutant": 0,
+        "mutant_aa": 0,
+        "mutant_position": 0,
+        "organism": 0,
+        "score": 0,
+        "score_bin": 0,
+        "sequence": 0,
+        "taxon": 0,
+        "wt_aa": 0
+      },
+      "ok": true,
+      "row_count": 60000,
+      "score_nan_count": 0,
+      "score_nonfinite_count": 0,
+      "score_range": {
+        "max": 38424.96919376149,
+        "min": -7.983762487969999
+      },
+      "warnings": [
+        "7628 duplicate sequence rows (12.7%)"
+      ]
+    },
+    "recomputed_fingerprint": "a306061dc879b75f50132f95e75bac640ef8318dbd6a8d95c0a6692ef29aab95",
+    "recorded_fingerprint": "a306061dc879b75f50132f95e75bac640ef8318dbd6a8d95c0a6692ef29aab95",
+    "rows": 60000,
+    "sha256_mismatches": 0,
+    "taxa": {
+      "Adeno-associated virus 2 (isolate Srivastava/1982) (AAV-2)": 2000,
+      "Aequorea victoria": 2000,
+      "Clytia gregaria": 2000,
+      "Escherichia coli": 10000,
+      "Homo sapiens": 16000,
+      "Human immunodeficiency virus 1": 2000,
+      "Influenza A virus (A/Perth/16/2009(H3N2))": 2000,
+      "Influenza A virus (A/WSN/1933(H1N1))": 4000,
+      "Influenza A virus (A/green-winged teal/Ohio/175/1986(H2N1))": 2000,
+      "Mus musculus": 4000,
+      "Pseudomonas aeruginosa": 4000,
+      "Reconstructed ancestor": 2000,
+      "Saccharomyces cerevisiae": 4000,
+      "Streptococcus pyogenes": 2000,
+      "Zika virus (ZIKV)": 2000
+    }
+  },
+  "disclosures": {
+    "duplicate_sequence_note": "7628 of 60000 rows share their sequence with another row (cross-assay redundancy); random splits can place identical sequences in train and test. This is a leakage-positive condition and is disclosed, not corrected, here.",
+    "duplicate_sequence_rows": 7628,
+    "git_dirty_note": "git_dirty=true means the recorded SHA alone does not reproduce the run; the executed working tree also differed.",
+    "h2_note": "H2 reports the number of assays with finite rho at all three thresholds.",
+    "identical_sequence_assays": {
+      "assays": [
+        "BLAT_ECOLX_Deng_2012",
+        "BLAT_ECOLX_Stiffler_2015"
+      ],
+      "note": "These two assays contain the same 2,000 sequences."
+    },
+    "seed_saturation_note": "Identity/family splits can be identical across seeds 2-4; five seed labels therefore do not always correspond to five independent cluster configurations."
+  },
+  "elapsed_seconds": 75.0,
+  "environment": {
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "platform": "win32",
+    "python": "3.12.10",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1"
+  },
+  "generated_utc": "2026-12-06T08:09:45.312093+00:00",
+  "git_dirty": true,
+  "git_sha": "c25e84909569359a762b62a29c4660e694693ba1",
+  "git_sha_short": "c25e849",
+  "git_status_entries": 29,
+  "h7": {
+    "accepted": false,
+    "n_evaluated_strata": 5,
+    "registered_rule": "|coverage-0.9| smaller for stratified on >=4 of 5 PROVENANCE strata and paired width test p<0.05",
+    "strata_where_stratified_better": 1,
+    "width_pvalue": 0.01397497855134888
+  },
+  "identity_clustering": {
+    "method": "single-linkage identity clustering (biotrace.data.homology.cluster_by_identity) on one representative sequence per assay, expanded to all variants of that assay",
+    "n_representatives": 30,
+    "thresholds": {
+      "0.3": {
+        "assays_per_cluster": {
+          "0": [
+            "A0A140D2T1_ZIKV_Sourisseau_2019"
+          ],
+          "1": [
+            "A0A192B1T2_9HIV1_Haddox_2018"
+          ],
+          "10": [
+            "ANCSZ_Hobbs_2022"
+          ],
+          "11": [
+            "BBC1_YEAST_Tsuboyama_2023_1TG0"
+          ],
+          "12": [
+            "BLAT_ECOLX_Deng_2012",
+            "BLAT_ECOLX_Firnberg_2014",
+            "BLAT_ECOLX_Stiffler_2015"
+          ],
+          "13": [
+            "CAPSD_AAV2S_Sinai_2021"
+          ],
+          "14": [
+            "CAR11_HUMAN_Meitlis_2020_gof",
+            "CAR11_HUMAN_Meitlis_2020_lof"
+          ],
+          "15": [
+            "CAS9_STRP1_Spencer_2017_positive"
+          ],
+          "16": [
+            "CBPA2_HUMAN_Tsuboyama_2023_1O6X"
+          ],
+          "17": [
+            "CBS_HUMAN_Sun_2020"
+          ],
+          "18": [
+            "CSN4_MOUSE_Tsuboyama_2023_1UFM"
+          ],
+          "19": [
+            "D7PM05_CLYGR_Somermeyer_2022",
+            "GFP_AEQVI_Sarkisyan_2016"
+          ],
+          "2": [
+            "A0A2Z5U3Z0_9INFA_Doud_2016",
+            "A0A2Z5U3Z0_9INFA_Wu_2014",
+            "C6KNH7_9INFA_Lee_2018"
+          ],
+          "20": [
+            "DOCK1_MOUSE_Tsuboyama_2023_2M0Y"
+          ],
+          "21": [
+            "DYR_ECOLI_Nguyen_2023",
+            "DYR_ECOLI_Thompson_2019"
+          ],
+          "22": [
+            "GCN4_YEAST_Staller_2018"
+          ],
+          "3": [
+            "A4D664_9INFA_Soh_2019"
+          ],
+          "4": [
+            "A4GRB6_PSEAI_Chen_2020"
+          ],
+          "5": [
+            "A4_HUMAN_Seuma_2022"
+          ],
+          "6": [
+            "ACE2_HUMAN_Chan_2020"
+          ],
+          "7": [
+            "ADRB2_HUMAN_Jones_2020"
+          ],
+          "8": [
+            "AMFR_HUMAN_Tsuboyama_2023_4G3O"
+          ],
+          "9": [
+            "AMIE_PSEAE_Wrenbeck_2017"
+          ]
+        },
+        "cluster_sizes_assays": [
+          3,
+          3,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "n_clusters": 23
+      },
+      "0.5": {
+        "assays_per_cluster": {
+          "0": [
+            "A0A140D2T1_ZIKV_Sourisseau_2019"
+          ],
+          "1": [
+            "A0A192B1T2_9HIV1_Haddox_2018"
+          ],
+          "10": [
+            "ANCSZ_Hobbs_2022"
+          ],
+          "11": [
+            "BBC1_YEAST_Tsuboyama_2023_1TG0"
+          ],
+          "12": [
+            "BLAT_ECOLX_Deng_2012",
+            "BLAT_ECOLX_Firnberg_2014",
+            "BLAT_ECOLX_Stiffler_2015"
+          ],
+          "13": [
+            "C6KNH7_9INFA_Lee_2018"
+          ],
+          "14": [
+            "CAPSD_AAV2S_Sinai_2021"
+          ],
+          "15": [
+            "CAR11_HUMAN_Meitlis_2020_gof",
+            "CAR11_HUMAN_Meitlis_2020_lof"
+          ],
+          "16": [
+            "CAS9_STRP1_Spencer_2017_positive"
+          ],
+          "17": [
+            "CBPA2_HUMAN_Tsuboyama_2023_1O6X"
+          ],
+          "18": [
+            "CBS_HUMAN_Sun_2020"
+          ],
+          "19": [
+            "CSN4_MOUSE_Tsuboyama_2023_1UFM"
+          ],
+          "2": [
+            "A0A2Z5U3Z0_9INFA_Doud_2016",
+            "A0A2Z5U3Z0_9INFA_Wu_2014"
+          ],
+          "20": [
+            "D7PM05_CLYGR_Somermeyer_2022"
+          ],
+          "21": [
+            "DOCK1_MOUSE_Tsuboyama_2023_2M0Y"
+          ],
+          "22": [
+            "DYR_ECOLI_Nguyen_2023",
+            "DYR_ECOLI_Thompson_2019"
+          ],
+          "23": [
+            "GCN4_YEAST_Staller_2018"
+          ],
+          "24": [
+            "GFP_AEQVI_Sarkisyan_2016"
+          ],
+          "3": [
+            "A4D664_9INFA_Soh_2019"
+          ],
+          "4": [
+            "A4GRB6_PSEAI_Chen_2020"
+          ],
+          "5": [
+            "A4_HUMAN_Seuma_2022"
+          ],
+          "6": [
+            "ACE2_HUMAN_Chan_2020"
+          ],
+          "7": [
+            "ADRB2_HUMAN_Jones_2020"
+          ],
+          "8": [
+            "AMFR_HUMAN_Tsuboyama_2023_4G3O"
+          ],
+          "9": [
+            "AMIE_PSEAE_Wrenbeck_2017"
+          ]
+        },
+        "cluster_sizes_assays": [
+          3,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "n_clusters": 25
+      },
+      "0.7": {
+        "assays_per_cluster": {
+          "0": [
+            "A0A140D2T1_ZIKV_Sourisseau_2019"
+          ],
+          "1": [
+            "A0A192B1T2_9HIV1_Haddox_2018"
+          ],
+          "10": [
+            "ANCSZ_Hobbs_2022"
+          ],
+          "11": [
+            "BBC1_YEAST_Tsuboyama_2023_1TG0"
+          ],
+          "12": [
+            "BLAT_ECOLX_Deng_2012",
+            "BLAT_ECOLX_Firnberg_2014",
+            "BLAT_ECOLX_Stiffler_2015"
+          ],
+          "13": [
+            "C6KNH7_9INFA_Lee_2018"
+          ],
+          "14": [
+            "CAPSD_AAV2S_Sinai_2021"
+          ],
+          "15": [
+            "CAR11_HUMAN_Meitlis_2020_gof",
+            "CAR11_HUMAN_Meitlis_2020_lof"
+          ],
+          "16": [
+            "CAS9_STRP1_Spencer_2017_positive"
+          ],
+          "17": [
+            "CBPA2_HUMAN_Tsuboyama_2023_1O6X"
+          ],
+          "18": [
+            "CBS_HUMAN_Sun_2020"
+          ],
+          "19": [
+            "CSN4_MOUSE_Tsuboyama_2023_1UFM"
+          ],
+          "2": [
+            "A0A2Z5U3Z0_9INFA_Doud_2016",
+            "A0A2Z5U3Z0_9INFA_Wu_2014"
+          ],
+          "20": [
+            "D7PM05_CLYGR_Somermeyer_2022"
+          ],
+          "21": [
+            "DOCK1_MOUSE_Tsuboyama_2023_2M0Y"
+          ],
+          "22": [
+            "DYR_ECOLI_Nguyen_2023",
+            "DYR_ECOLI_Thompson_2019"
+          ],
+          "23": [
+            "GCN4_YEAST_Staller_2018"
+          ],
+          "24": [
+            "GFP_AEQVI_Sarkisyan_2016"
+          ],
+          "3": [
+            "A4D664_9INFA_Soh_2019"
+          ],
+          "4": [
+            "A4GRB6_PSEAI_Chen_2020"
+          ],
+          "5": [
+            "A4_HUMAN_Seuma_2022"
+          ],
+          "6": [
+            "ACE2_HUMAN_Chan_2020"
+          ],
+          "7": [
+            "ADRB2_HUMAN_Jones_2020"
+          ],
+          "8": [
+            "AMFR_HUMAN_Tsuboyama_2023_4G3O"
+          ],
+          "9": [
+            "AMIE_PSEAE_Wrenbeck_2017"
+          ]
+        },
+        "cluster_sizes_assays": [
+          3,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "n_clusters": 25
+      }
+    },
+    "within_assay_rationale": "ProteinGym variants within an assay are substitution mutants of one parent (>99% pairwise identity), so the assay is the homology unit."
+  },
+  "identity_shift": {
+    "by_identity_bin_descriptive_only": [
+      {
+        "abs_gap_global": 0.3085416666666667,
+        "abs_gap_stratified": 0.23229166666666667,
+        "coverage_global": 0.5914583333333333,
+        "coverage_stratified": 0.6677083333333333,
+        "identity_bin": "[0.0, 0.3)",
+        "n": 4800,
+        "n_assays": 24,
+        "stratified_better": true,
+        "width_global": 103.45561244447804,
+        "width_stratified": 2152.260977691938
+      },
+      {
+        "abs_gap_global": 0.5725,
+        "abs_gap_stratified": 0.33333333333333337,
+        "coverage_global": 0.3275,
+        "coverage_stratified": 0.5666666666666667,
+        "identity_bin": "[0.3, 0.5)",
+        "n": 1200,
+        "n_assays": 6,
+        "stratified_better": true,
+        "width_global": 103.45561244447804,
+        "width_stratified": 8561.174196330207
+      }
+    ],
+    "by_provenance": [
+      {
+        "abs_gap_global": 0.85875,
+        "abs_gap_stratified": 0.040000000000000036,
+        "coverage_global": 0.04125,
+        "coverage_stratified": 0.86,
+        "n": 800,
+        "n_assays": 4,
+        "provenance": "Eukaryote",
+        "stratified_better": true,
+        "width_global": 103.45561244447804,
+        "width_stratified": 25649.36685007342
+      },
+      {
+        "abs_gap_global": 0.10599999999999998,
+        "abs_gap_stratified": 0.10650000000000004,
+        "coverage_global": 0.794,
+        "coverage_stratified": 0.7935,
+        "n": 2000,
+        "n_assays": 10,
+        "provenance": "Mammal",
+        "stratified_better": false,
+        "width_global": 103.45561244447804,
+        "width_stratified": 15.354784254008816
+      },
+      {
+        "abs_gap_global": 0.9,
+        "abs_gap_stratified": 0.9,
+        "coverage_global": 0.0,
+        "coverage_stratified": 0.0,
+        "n": 200,
+        "n_assays": 1,
+        "provenance": "Other",
+        "stratified_better": false,
+        "width_global": 103.45561244447804,
+        "width_stratified": 10.697630428041592
+      },
+      {
+        "abs_gap_global": 0.39375000000000004,
+        "abs_gap_stratified": 0.39437500000000003,
+        "coverage_global": 0.50625,
+        "coverage_stratified": 0.505625,
+        "n": 1600,
+        "n_assays": 8,
+        "provenance": "Prokaryote",
+        "stratified_better": false,
+        "width_global": 103.45561244447804,
+        "width_stratified": 17.003768871462956
+      },
+      {
+        "abs_gap_global": 0.32785714285714285,
+        "abs_gap_stratified": 0.32785714285714285,
+        "coverage_global": 0.5721428571428572,
+        "coverage_stratified": 0.5721428571428572,
+        "n": 1400,
+        "n_assays": 7,
+        "provenance": "Virus",
+        "stratified_better": false,
+        "width_global": 103.45561244447804,
+        "width_stratified": 17.652231193462953
+      }
+    ],
+    "coverage_global": 0.5386666666666666,
+    "coverage_stratified": 0.6475,
+    "max_identity_to_train_by_assay": {
+      "A0A140D2T1_ZIKV_Sourisseau_2019": 0.11062408682947193,
+      "A0A192B1T2_9HIV1_Haddox_2018": 0.16227180527383367,
+      "A0A2Z5U3Z0_9INFA_Doud_2016": 0.3978779840848806,
+      "A0A2Z5U3Z0_9INFA_Wu_2014": 0.3978779840848806,
+      "A4D664_9INFA_Soh_2019": 0.1811320754716981,
+      "A4GRB6_PSEAI_Chen_2020": 0.19281045751633988,
+      "A4_HUMAN_Seuma_2022": 0.15247895229186156,
+      "ACE2_HUMAN_Chan_2020": 0.15746031746031747,
+      "ADRB2_HUMAN_Jones_2020": 0.19596541786743515,
+      "AMFR_HUMAN_Tsuboyama_2023_4G3O": 0.2857142857142857,
+      "AMIE_PSEAE_Wrenbeck_2017": 0.1685508735868448,
+      "ANCSZ_Hobbs_2022": 0.1460101867572156,
+      "BBC1_YEAST_Tsuboyama_2023_1TG0": 0.16176470588235295,
+      "BLAT_ECOLX_Deng_2012": 0.20610687022900764,
+      "BLAT_ECOLX_Firnberg_2014": 0.20610687022900764,
+      "BLAT_ECOLX_Stiffler_2015": 0.20610687022900764,
+      "C6KNH7_9INFA_Lee_2018": 0.3572060123784262,
+      "CAPSD_AAV2S_Sinai_2021": 0.16183816183816183,
+      "CAR11_HUMAN_Meitlis_2020_gof": 0.1235632183908046,
+      "CAR11_HUMAN_Meitlis_2020_lof": 0.1235632183908046,
+      "CAS9_STRP1_Spencer_2017_positive": 0.17166494312306102,
+      "CBPA2_HUMAN_Tsuboyama_2023_1O6X": 0.2857142857142857,
+      "CBS_HUMAN_Sun_2020": 0.17870257037943696,
+      "CSN4_MOUSE_Tsuboyama_2023_1UFM": 0.1563517915309446,
+      "D7PM05_CLYGR_Somermeyer_2022": 0.38477801268498946,
+      "DOCK1_MOUSE_Tsuboyama_2023_2M0Y": 0.3188405797101449,
+      "DYR_ECOLI_Nguyen_2023": 0.2893401015228426,
+      "DYR_ECOLI_Thompson_2019": 0.2639593908629442,
+      "GCN4_YEAST_Staller_2018": 0.23054755043227665,
+      "GFP_AEQVI_Sarkisyan_2016": 0.35517970401691334
+    },
+    "per_assay": [
+      {
+        "assay_id": "A0A140D2T1_ZIKV_Sourisseau_2019",
+        "coverage_global": 1.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.11062408682947193,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 17.652231193462956
+      },
+      {
+        "assay_id": "A0A192B1T2_9HIV1_Haddox_2018",
+        "coverage_global": 1.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.16227180527383367,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 17.652231193462956
+      },
+      {
+        "assay_id": "A0A2Z5U3Z0_9INFA_Doud_2016",
+        "coverage_global": 0.0,
+        "coverage_stratified": 0.0,
+        "identity_bin": "[0.3, 0.5)",
+        "max_identity_to_train": 0.3978779840848806,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 17.652231193462956
+      },
+      {
+        "assay_id": "A0A2Z5U3Z0_9INFA_Wu_2014",
+        "coverage_global": 0.005,
+        "coverage_stratified": 0.005,
+        "identity_bin": "[0.3, 0.5)",
+        "max_identity_to_train": 0.3978779840848806,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 17.652231193462956
+      },
+      {
+        "assay_id": "A4D664_9INFA_Soh_2019",
+        "coverage_global": 0.0,
+        "coverage_stratified": 0.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.1811320754716981,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 17.652231193462956
+      },
+      {
+        "assay_id": "A4GRB6_PSEAI_Chen_2020",
+        "coverage_global": 0.0,
+        "coverage_stratified": 0.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.19281045751633988,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 17.00376887146296
+      },
+      {
+        "assay_id": "A4_HUMAN_Seuma_2022",
+        "coverage_global": 1.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.15247895229186156,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 15.354784254008818
+      },
+      {
+        "assay_id": "ACE2_HUMAN_Chan_2020",
+        "coverage_global": 0.0,
+        "coverage_stratified": 0.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.15746031746031747,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 15.354784254008818
+      },
+      {
+        "assay_id": "ADRB2_HUMAN_Jones_2020",
+        "coverage_global": 1.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.19596541786743515,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 15.354784254008818
+      },
+      {
+        "assay_id": "AMFR_HUMAN_Tsuboyama_2023_4G3O",
+        "coverage_global": 0.98,
+        "coverage_stratified": 0.98,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.2857142857142857,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 15.354784254008818
+      },
+      {
+        "assay_id": "AMIE_PSEAE_Wrenbeck_2017",
+        "coverage_global": 1.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.1685508735868448,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 17.00376887146296
+      },
+      {
+        "assay_id": "ANCSZ_Hobbs_2022",
+        "coverage_global": 0.0,
+        "coverage_stratified": 0.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.1460101867572156,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 10.697630428041592
+      },
+      {
+        "assay_id": "BBC1_YEAST_Tsuboyama_2023_1TG0",
+        "coverage_global": 0.165,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.16176470588235295,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 25649.36685007342
+      },
+      {
+        "assay_id": "BLAT_ECOLX_Deng_2012",
+        "coverage_global": 1.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.20610687022900764,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 17.00376887146296
+      },
+      {
+        "assay_id": "BLAT_ECOLX_Firnberg_2014",
+        "coverage_global": 1.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.20610687022900764,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 17.00376887146296
+      },
+      {
+        "assay_id": "BLAT_ECOLX_Stiffler_2015",
+        "coverage_global": 1.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.20610687022900764,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 17.00376887146296
+      },
+      {
+        "assay_id": "C6KNH7_9INFA_Lee_2018",
+        "coverage_global": 1.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.3, 0.5)",
+        "max_identity_to_train": 0.3572060123784262,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 17.652231193462956
+      },
+      {
+        "assay_id": "CAPSD_AAV2S_Sinai_2021",
+        "coverage_global": 1.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.16183816183816183,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 17.652231193462956
+      },
+      {
+        "assay_id": "CAR11_HUMAN_Meitlis_2020_gof",
+        "coverage_global": 1.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.1235632183908046,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 15.354784254008818
+      },
+      {
+        "assay_id": "CAR11_HUMAN_Meitlis_2020_lof",
+        "coverage_global": 1.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.1235632183908046,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 15.354784254008818
+      },
+      {
+        "assay_id": "CAS9_STRP1_Spencer_2017_positive",
+        "coverage_global": 0.005,
+        "coverage_stratified": 0.005,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.17166494312306102,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 17.00376887146296
+      },
+      {
+        "assay_id": "CBPA2_HUMAN_Tsuboyama_2023_1O6X",
+        "coverage_global": 1.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.2857142857142857,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 15.354784254008818
+      },
+      {
+        "assay_id": "CBS_HUMAN_Sun_2020",
+        "coverage_global": 1.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.17870257037943696,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 15.354784254008818
+      },
+      {
+        "assay_id": "CSN4_MOUSE_Tsuboyama_2023_1UFM",
+        "coverage_global": 0.0,
+        "coverage_stratified": 0.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.1563517915309446,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 15.354784254008818
+      },
+      {
+        "assay_id": "D7PM05_CLYGR_Somermeyer_2022",
+        "coverage_global": 0.0,
+        "coverage_stratified": 0.44,
+        "identity_bin": "[0.3, 0.5)",
+        "max_identity_to_train": 0.38477801268498946,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 25649.36685007342
+      },
+      {
+        "assay_id": "DOCK1_MOUSE_Tsuboyama_2023_2M0Y",
+        "coverage_global": 0.96,
+        "coverage_stratified": 0.955,
+        "identity_bin": "[0.3, 0.5)",
+        "max_identity_to_train": 0.3188405797101449,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 15.354784254008818
+      },
+      {
+        "assay_id": "DYR_ECOLI_Nguyen_2023",
+        "coverage_global": 0.02,
+        "coverage_stratified": 0.015,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.2893401015228426,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 17.00376887146296
+      },
+      {
+        "assay_id": "DYR_ECOLI_Thompson_2019",
+        "coverage_global": 0.025,
+        "coverage_stratified": 0.025,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.2639593908629442,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 17.00376887146296
+      },
+      {
+        "assay_id": "GCN4_YEAST_Staller_2018",
+        "coverage_global": 0.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.0, 0.3)",
+        "max_identity_to_train": 0.23054755043227665,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 25649.36685007342
+      },
+      {
+        "assay_id": "GFP_AEQVI_Sarkisyan_2016",
+        "coverage_global": 0.0,
+        "coverage_stratified": 1.0,
+        "identity_bin": "[0.3, 0.5)",
+        "max_identity_to_train": 0.35517970401691334,
+        "n": 200,
+        "width_global": 103.455612444478,
+        "width_stratified": 25649.36685007342
+      }
+    ],
+    "width_paired_test_stratified_minus_global": {
+      "cliff_delta": -0.7333333333333333,
+      "comparison": "stratified minus global interval width, paired by assay",
+      "mean_a": 3434.043621419592,
+      "mean_b": 103.455612444478,
+      "n": 30,
+      "pvalue": 0.01397497855134888,
+      "statistic": 114.0
+    }
+  },
+  "in_distribution": {
+    "by_provenance": [
+      {
+        "coverage_global": 0.43,
+        "coverage_stratified": 0.91,
+        "n": 800,
+        "provenance": "Eukaryote",
+        "width_global": 103.45561244447804,
+        "width_stratified": 25649.36685007342
+      },
+      {
+        "coverage_global": 0.9725,
+        "coverage_stratified": 0.9045,
+        "n": 2000,
+        "provenance": "Mammal",
+        "width_global": 103.45561244447804,
+        "width_stratified": 15.354784254008816
+      },
+      {
+        "coverage_global": 1.0,
+        "coverage_stratified": 0.915,
+        "n": 200,
+        "provenance": "Other",
+        "width_global": 103.45561244447804,
+        "width_stratified": 10.697630428041592
+      },
+      {
+        "coverage_global": 0.9725,
+        "coverage_stratified": 0.9075,
+        "n": 1600,
+        "provenance": "Prokaryote",
+        "width_global": 103.45561244447804,
+        "width_stratified": 17.003768871462956
+      },
+      {
+        "coverage_global": 0.985,
+        "coverage_stratified": 0.925,
+        "n": 1400,
+        "provenance": "Virus",
+        "width_global": 103.45561244447804,
+        "width_stratified": 17.652231193462953
+      }
+    ],
+    "coverage_global": 0.904,
+    "coverage_stratified": 0.9111666666666667
+  },
+  "in_sample_library_diagnostic": {
+    "coverage_by_stratum": [
+      {
+        "coverage": 0.9025,
+        "group": "Eukaryote",
+        "n": 800,
+        "q": 12824.68342503671,
+        "strategy": "stratified",
+        "width": 25649.36685007342
+      },
+      {
+        "coverage": 0.901,
+        "group": "Mammal",
+        "n": 2000,
+        "q": 7.677392127004408,
+        "strategy": "stratified",
+        "width": 15.354784254008816
+      },
+      {
+        "coverage": 0.91,
+        "group": "Other",
+        "n": 200,
+        "q": 5.348815214020796,
+        "strategy": "stratified",
+        "width": 10.697630428041592
+      },
+      {
+        "coverage": 0.90125,
+        "group": "Prokaryote",
+        "n": 1600,
+        "q": 8.501884435731478,
+        "strategy": "stratified",
+        "width": 17.003768871462956
+      },
+      {
+        "coverage": 0.9014285714285715,
+        "group": "Virus",
+        "n": 1400,
+        "q": 8.826115596731476,
+        "strategy": "stratified",
+        "width": 17.652231193462953
+      }
+    ],
+    "global": {
+      "coverage": 0.9003333333333333,
+      "n": 6000,
+      "q": 51.72780622223902,
+      "width": 103.45561244447804
+    },
+    "note": "Per-stratum coverage is in-sample (calibration and evaluation use the same rows) and therefore optimistic. Marginal coverage is NOT guaranteed conditional on a stratum unless calibration is done within that stratum; small strata are dropped and fall back to the global interval."
+  },
+  "notes": "Coverage on the identity-shift rows is OUT-OF-SAMPLE with respect to the random-split calibration rows, but the calibration rows are in-distribution, so shift coverage is a genuine distribution-shift diagnostic. The `in_sample_library_diagnostic` block uses the same rows for calibration and scoring and is optimistic; it is reported only to document that limitation.",
+  "run_id": "RUN-0010",
+  "sample_scope": "60k prefix sample",
+  "sample_scope_note": "30 assays x first 2,000 ProteinGym v1.3 substitution variants = 60,000 rows. This is a prefix sample of the ~2.7M-variant release; results must not be described as full-ProteinGym performance.",
+  "stage": "conformal_h7",
+  "status": "completed"
+}

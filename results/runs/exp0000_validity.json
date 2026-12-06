@@ -1,0 +1,296 @@
+{
+  "artifact": "results/runs/exp0000_validity.json",
+  "config_hash": "cc6a2ac91367c06b3743daf4cb93e8410e5e961c92dbb612c94ffe06afb3d0f2",
+  "config_hash_basis": {
+    "exp0000": {
+      "aggregation": "mean",
+      "data_seed": 0,
+      "dataset_label": "SYNTHETIC",
+      "gate": {
+        "min_seed_stability": 0.5,
+        "min_spearman_loo": 0.9,
+        "min_top_k_overlap": 0.6
+      },
+      "lambda_reg": 0.001,
+      "leakage_sequences": {
+        "length": 24,
+        "sequence_seed": 7,
+        "test": 6,
+        "train": 8
+      },
+      "n_features": 16,
+      "n_test": 40,
+      "n_train": 60,
+      "normalise": true,
+      "stability_fraction": 0.8,
+      "stability_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "top_k": 10
+    },
+    "influence": {
+      "aggregation": "mean",
+      "lambda_reg": 0.01,
+      "normalise": true
+    },
+    "knn": {
+      "k": 5,
+      "metric": "euclidean"
+    },
+    "leakage": {
+      "backend": "auto",
+      "chunk_size": 256,
+      "warn_threshold": 5000000
+    },
+    "method": "closed_form_influence",
+    "seed": 0,
+    "selection": {
+      "diversity_weight": 1.0,
+      "seed": 0,
+      "strategy": "diverse_top"
+    }
+  },
+  "dataset_label": "SYNTHETIC",
+  "environment": {
+    "biopython": "1.88",
+    "numpy": "2.5.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "scipy": "1.18.1"
+  },
+  "estimator_bias": "Probe influence is a biased estimator of true ESM-2 pretraining-corpus influence (DEC-0009): it is first-order and linear, ignores feature learning and non-convexity, and treats the downstream DMS probe as the object of attribution rather than the PLM itself. The analytic estimator includes the unpenalised intercept/centring-mean term; residual error is the O(1/n) empirical-mean shift. EXP-0000 only tests internal consistency against retraining, not equivalence to PLM influence.",
+  "experiment": "EXP-0000",
+  "gate": {
+    "all_passed": true,
+    "checks": {
+      "leakage_sanity": {
+        "observed": {
+          "identical": 1.0,
+          "mutated": 0.9583333333333334
+        },
+        "passed": true,
+        "threshold": "identical==1.0 and mutated<1.0"
+      },
+      "seed_stability_min": {
+        "observed": 0.6585974815458098,
+        "passed": true,
+        "threshold": 0.5
+      },
+      "spearman_loo": {
+        "observed": 0.9885523756599057,
+        "passed": true,
+        "threshold": 0.9
+      },
+      "top_k_overlap": {
+        "observed": 0.8,
+        "passed": true,
+        "threshold": 0.6
+      }
+    },
+    "status": "PASS"
+  },
+  "generated_utc": "2026-12-06T03:22:22.884905+00:00",
+  "git_sha": null,
+  "label": "SYNTHETIC",
+  "leakage_sanity": {
+    "backend_requested": "auto",
+    "biopython_available": true,
+    "expected_identical": 1.0,
+    "expected_mutated": 0.9583333333333334,
+    "identical_pair_identity": 1.0,
+    "identities": [
+      1.0,
+      0.9583333333333334,
+      0.125,
+      0.08333333333333333,
+      0.16666666666666666,
+      0.08333333333333333
+    ],
+    "mutated_pair_identity": 0.9583333333333334,
+    "n_test": 6,
+    "n_train": 8,
+    "sequence_length": 24
+  },
+  "note": "SYNTHETIC validity gate only. No biological data, ESM-2 weights, ProteinGym or FLIP rows were used. Do not cite as a biological result.",
+  "seed_stability": {
+    "details": [
+      {
+        "seed": 0,
+        "spearman": 0.6585974815458098,
+        "subset_size": 48
+      },
+      {
+        "seed": 1,
+        "spearman": 0.7269865392965696,
+        "subset_size": 48
+      },
+      {
+        "seed": 2,
+        "spearman": 0.799826313504125,
+        "subset_size": 48
+      },
+      {
+        "seed": 3,
+        "spearman": 0.77181936604429,
+        "subset_size": 48
+      },
+      {
+        "seed": 4,
+        "spearman": 0.9217325227963525,
+        "subset_size": 48
+      }
+    ],
+    "fraction": 0.8,
+    "mean_spearman": 0.7757924446374294,
+    "method": "refit influence on a random training subset and compare the retained-point ranking with the full-data ranking",
+    "min_spearman": 0.6585974815458098,
+    "n_subsets": 5
+  },
+  "synthetic_data": {
+    "data_seed": 0,
+    "n_features": 16,
+    "n_test": 40,
+    "n_train": 60,
+    "probe": "centred ridge regression, intercept via centring",
+    "target": "y = X w + 0.01 noise (X standard normal)"
+  },
+  "task": "BT-P5-ATTR",
+  "validity": {
+    "aggregation": "mean",
+    "analytic_metric": "aggregated |first-order influence of each training point on test predictions| via H = X^T X / n + lambda I, solved (never inverted)",
+    "analytic_scores": [
+      0.5052925784858294,
+      0.02354216272545936,
+      0.2868074893356667,
+      0.27876800301253624,
+      0.7908900011956965,
+      0.05092201497374925,
+      0.11543360317383526,
+      0.22948627683493,
+      0.020564727504235686,
+      0.807103839291953,
+      0.44264219479466715,
+      0.1007877697641601,
+      0.10710445285803052,
+      0.12204489261324108,
+      0.025008094317194307,
+      0.17687078424479563,
+      0.8482739836789556,
+      0.17917864435013936,
+      0.31703425296794485,
+      0.08966288598696169,
+      0.48805172527114477,
+      0.3245161526458172,
+      0.25135095949504155,
+      0.09914768162415966,
+      0.4086552716008176,
+      0.21588638737732033,
+      0.3348455023467489,
+      0.30442657059397005,
+      0.37498033401656244,
+      0.35430551598221727,
+      0.02324304647491759,
+      0.3223212217693081,
+      0.8364025925788912,
+      0.16153072313723793,
+      0.15473783879915715,
+      0.0716855106806492,
+      0.5463946121753157,
+      0.3042208734633164,
+      0.32626220186382615,
+      0.010661557426657699,
+      0.18965618487228264,
+      0.13445057252110032,
+      0.4166487117210616,
+      0.04241727968737038,
+      0.11881951560556374,
+      0.22589055350186196,
+      0.43561955207373865,
+      0.20414310197945673,
+      0.2105961851192012,
+      0.0024435100713957074,
+      0.4281314088185643,
+      0.09177213748951654,
+      0.03884568840541321,
+      0.12575187824866743,
+      0.2724273720603685,
+      1.0,
+      0.21905768575844378,
+      0.09168893564897283,
+      0.1435611670009278,
+      0.15444844728991394
+    ],
+    "lambda_reg": 0.001,
+    "loo_effects": [
+      0.0015540304372859456,
+      0.00011128011897717207,
+      0.0010871980301734834,
+      0.0011060558874547697,
+      0.0028821393373617346,
+      0.00016161112810003176,
+      0.0003513334655927069,
+      0.0011345405130598599,
+      0.0001030715990028051,
+      0.0027670081706727633,
+      0.0016061666027842561,
+      0.0003945771478039268,
+      0.00037786286356874724,
+      0.0005076150322718377,
+      0.00013033520897820644,
+      0.0006980460483682357,
+      0.00312089797550547,
+      0.0008220514305605495,
+      0.0010045785600256746,
+      0.0002749011889486803,
+      0.0019712025725239996,
+      0.0011966527572550775,
+      0.0007919630055927078,
+      0.0003059490564561695,
+      0.0015195539604078046,
+      0.0008778898592957029,
+      0.0013052250509617105,
+      0.0010347712223060439,
+      0.0016669835140237976,
+      0.0012454080932669846,
+      5.9702929407009035e-05,
+      0.0011875150520009828,
+      0.003745692536638879,
+      0.0006312304198197173,
+      0.000522590588281854,
+      0.00027992372557289995,
+      0.0019287176295206467,
+      0.0011848369460113355,
+      0.00131284882393636,
+      0.00011172794168803626,
+      0.0007595473142174334,
+      0.00043830317935648503,
+      0.0016433890886324157,
+      0.0001488663529782623,
+      0.000381566487601756,
+      0.0007878887093293663,
+      0.0021321506395120906,
+      0.000728761979853822,
+      0.0006925931007139733,
+      7.400148106138642e-05,
+      0.00140389290152416,
+      0.0002957695245371106,
+      0.00018114278071729858,
+      0.0003757827168683886,
+      0.0007801670702347772,
+      0.003723378694069572,
+      0.0006421497211362172,
+      0.0003309244998799302,
+      0.0005598048176385462,
+      0.0006277891518098866
+    ],
+    "loo_metric": "RMS change in test predictions after removing one training point",
+    "normalise": true,
+    "spearman_analytic_vs_loo": 0.9885523756599057,
+    "top_k": 10,
+    "top_k_overlap": 0.8
+  }
+}

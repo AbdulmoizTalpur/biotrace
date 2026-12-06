@@ -1,0 +1,50 @@
+name: Paper PDF
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paper-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-paper:
+    name: LaTeX build (pdflatex + bibtex)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # No TeX distribution exists on the development machine, so the paper
+      # PDF is compiled here (DEC-0015). Packages cover the preamble of
+      # paper/main.tex: geometry, amsmath, booktabs, graphicx, microtype,
+      # hyperref.
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends             texlive-latex-base texlive-latex-recommended texlive-latex-extra             texlive-fonts-recommended
+
+      # Same three-pass + bibtex sequence as paper/build.sh.
+      - name: Build paper PDF
+        working-directory: paper
+        run: |
+          pdflatex -interaction=nonstopmode -halt-on-error main.tex
+          bibtex main
+          pdflatex -interaction=nonstopmode -halt-on-error main.tex
+          pdflatex -interaction=nonstopmode -halt-on-error main.tex
+
+      - name: Verify PDF was produced
+        run: test -s paper/main.pdf
+
+      - name: Upload paper PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: biotrace-paper-pdf
+          path: paper/main.pdf
+          if-no-files-found: error

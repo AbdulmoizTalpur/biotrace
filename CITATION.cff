@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use BioTrace, please cite it as below."
+title: "BioTrace: Reproducible attribution and auditing for biological sequence models"
+authors:
+  - alias: AbdulmoizTalpur
+    given-names: "Moiz Ali"
+    family-names: "Talpur"
+type: software
+license: MIT
+repository-code: "https://github.com/AbdulmoizTalpur/biotrace"
+abstract: >-
+  Pre-registered, CPU-only audit of homology leakage in protein-fitness
+  benchmarks on a 60,000-variant ProteinGym v1.3 freeze with ESM-2 t6_8M
+  embeddings, homology-aware splits, influence/kNN attribution and
+  provenance-conditional conformal calibration. None of the seven
+  pre-registered hypotheses was accepted at the frozen thresholds; a
+  secondary, non-primary analysis found that ESM-2 k-NN retrieval loses
+  ~0.335 mean Spearman rho under homology-aware splits.
+keywords:
+  - protein-language-models
+  - homology-leakage
+  - reproducibility
+  - attribution
+  - benchmark-auditing
+version: "0.1.0"
+date-released: "2026-12-06"

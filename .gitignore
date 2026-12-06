@@ -27,15 +27,20 @@ coverage.xml
 .ipynb_checkpoints/
 *.log
 
-# ---- Datasets and generated artifacts (keep the directory markers) ------
+# ---- Datasets (keep the directory markers) -------------------------------
 data/raw/*
 data/interim/*
 data/processed/*
 data/cache/embeddings/*
 !data/**/.gitkeep
-results/runs/*
-results/tables/*
-results/figures/*
+
+# ---- Published results (DEC-0015) ----------------------------------------
+# Tables, figures and run/gate JSONs are committed in place so the
+# run_id -> config_hash -> git_sha provenance chain is verifiable from
+# the repository alone. Only transient by-products stay ignored.
+results/**/*.log
+results/**/*.partial.json
+results/**/*.exit.txt
 !results/**/.gitkeep
 
 # ---- Local/model caches ------------------------------------------------

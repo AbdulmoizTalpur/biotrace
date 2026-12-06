@@ -9,7 +9,7 @@ description = "Reproducible attribution and auditing for biological sequence mod
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "BioTrace contributors" }]
+authors = [{ name = "Moiz Ali Talpur - 34044310" }]
 keywords = ["bioinformatics", "interpretability", "attribution", "protein", "research"]
 classifiers = [
   "Development Status :: 3 - Alpha",

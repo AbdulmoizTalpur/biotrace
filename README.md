@@ -208,16 +208,16 @@ biotrace/
 ├── configs/            # data, embed, probe, attribution YAML (hashed per run)
 ├── data/               # frozen inputs: manifest.json, processed CSVs, embedding cache (git-ignored)
 ├── docs/               # DATASETS, MODELS, CLI, REPRODUCIBILITY, DASHBOARD
-├── paper/              # LaTeX manuscript skeleton (not compiled; placeholders, no results)
+├── paper/              # LaTeX manuscript (results populated; PDF built by the Paper PDF CI workflow)
 ├── portfolio/          # architecture note, blog post, slides, CV bullets, interview guide, website, demo
 ├── results/
 │   ├── figures/        # four generated PNGs
-│   ├── runs/           # RUN-0001..RUN-0010 JSON + logs, embed manifest, calibration
+│   ├── runs/           # RUN-0001..RUN-0010 JSON + gates, embed manifest, calibration (committed)
 │   └── tables/         # CSV tables, every row carrying run_id/config_hash/fingerprint
 ├── scripts/            # executable entry points (extraction, attribution, tables, figures, dashboard)
 ├── src/biotrace/       # the installable package
 ├── tests/              # offline test suite (222 passed, 1 skipped)
-├── DECISIONS.md        # DEC-0001..DEC-0014, frozen pre-registration and review findings
+├── DECISIONS.md        # DEC-0001..DEC-0015, frozen pre-registration and review findings
 ├── EXPERIMENTS.md      # experiment registry and artefact taxonomy
 ├── RESEARCH_STATE.md   # hardware envelope, phase table, standing rules
 ├── REFERENCES.md       # 26 primary-source-verified citations
@@ -318,7 +318,7 @@ If you use this framework, cite the software and the manuscript skeleton it acco
 ```bibtex
 @software{biotrace2026,
   title        = {BioTrace: Reproducible attribution and auditing for biological sequence models},
-  author       = {{BioTrace contributors}},
+  author       = {{Moiz Ali Talpur - 34044310}},
   year         = {2026},
   version      = {0.1.0},
   license      = {MIT},
@@ -328,9 +328,12 @@ If you use this framework, cite the software and the manuscript skeleton it acco
 ```
 
 The accompanying manuscript (**"BioTrace: Attribution-Guided Auditing of Homology Leakage in
-Protein Language Model Benchmarks"**) is a LaTeX skeleton in [`paper/`](paper/README.md). It is
-not compiled and contains no results; do not cite numbers from it. A DOI and artifact archive
-link are TBD.
+Protein Language Model Benchmarks"**) is populated with the real RUN-0006..RUN-0010 results in
+[`paper/`](paper/README.md). Its PDF is compiled by the `Paper PDF` GitHub Actions
+workflow (`.github/workflows/paper.yml`, artifact `biotrace-paper-pdf`) because no local
+TeX distribution exists; cite only numbers traceable to `results/tables/`. A `CITATION.cff`
+at the repository root records the citation metadata. A DOI and artifact archive link are
+TBD.
 
 ## Acknowledgements
 
