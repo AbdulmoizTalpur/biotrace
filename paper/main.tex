@@ -1,0 +1,114 @@
+% BioTrace manuscript.
+%
+% BUILD:  sh paper/build.sh   (from the repository root or from paper/)
+% STATUS: results populated from RUN-0006..RUN-0010; negative-result paper.
+%         See paper/README.md for the run->slot map and verification log.
+%
+% RULES ENFORCED HERE:
+%  - Every empirical number traces to a CSV under results/tables/ or a JSON
+%    under results/runs/ (RUN-0006..RUN-0010). \placeholder is now used only
+%    for author/date metadata.
+%  - Citations resolve to paper/refs.bib, which is copied from REFERENCES.md.
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------------------------------------------------------------------
+% Placeholder and provenance macros.
+% ---------------------------------------------------------------------------
+
+% A missing result. Always names the RUN that must supply it.
+\newcommand{\placeholder}[1]{\textbf{[PLACEHOLDER: #1]}}
+
+% A run identifier, rendered distinctly from prose.
+\newcommand{\runid}[1]{\textsf{#1}}
+
+% A repository-relative artifact path. \detokenize keeps underscores literal.
+\newcommand{\artifact}[1]{\texttt{\detokenize{#1}}}
+
+% Include a figure if it exists, otherwise draw a labelled box. This keeps the
+% skeleton buildable before results exist and makes the missing artifact
+% visible instead of silently dropping it.
+\newcommand{\figorplaceholder}[2]{%
+  \IfFileExists{#1}%
+    {\includegraphics[width=\linewidth]{#1}}%
+    {\fbox{\parbox[c][5cm][c]{0.92\linewidth}{\centering
+       \textbf{PLACEHOLDER FIGURE}\\[2pt]
+       \texttt{\detokenize{#1}}\\[2pt]
+       generated from \runid{#2}}}}%
+}
+
+% Dataset and design constants (documented facts, not results).
+\newcommand{\NumVariants}{60{,}000}
+\newcommand{\NumAssays}{30}
+\newcommand{\SrcAssays}{217}
+\newcommand{\SrcVariants}{2.7M}
+\newcommand{\Fingerprint}{a306061dc879b75f50132f95e75bac640ef8318dbd6a8d95c0a6692ef29aab95}
+
+\title{BioTrace: Attribution-Guided Auditing of Homology Leakage\\
+       in Protein Language Model Benchmarks}
+\author{\placeholder{AUTHOR LIST --- to be completed}}
+\date{\placeholder{DATE --- set at submission}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Protein language models (PLMs) are routinely scored on deep mutational
+scanning (DMS) benchmarks, yet the numbers that decide which model is ``best''
+are only as trustworthy as the splits they are computed on. Three leakage
+channels are known to inflate such scores: random train/test splits that leave
+near-duplicates on both sides, homology between training and test sequences,
+and overlap with the model's pretraining corpus. The third channel cannot be
+measured directly for ESM-2 because its pretraining corpus is not public. We
+present BioTrace, a pre-registered, CPU-only audit that asks whether
+\emph{attribution to accessible downstream training data} predicts which assays
+collapse under identity-controlled splits, whether the same attribution guides
+data selection, and whether provenance-conditioned conformal calibration
+restores valid uncertainty under shift. The study uses a \NumVariants-variant
+prefix sample of \NumAssays{} ProteinGym substitution assays, ESM-2 embeddings
+from Hugging Face Transformers, closed-form influence on a convex probe over
+frozen embeddings, and five seeds with frozen decision thresholds.
+
+We report a negative result. For the pre-registered primary model
+(\texttt{kmer\_gbm}), H1 is not accepted ($p = 0.284$, Cliff's
+$\delta = 0.171$), the identity gradient is not accepted (Page $p = 0.656$,
+with the 0.5 and 0.7 conditions degenerate), H3a is not accepted
+($p = 0.063$), attribution concentration does not predict the leakage delta
+(Spearman $\rho = 0.253$, $p = 0.177$), guided selection does not beat random
+selection ($p = 0.124$, $\delta = 0.027$), and stratification is closer to
+nominal coverage on only one of five strata while producing far wider intervals
+($p = 0.014$). The H4 dispersion test is not testable with a deterministic
+baseline. Secondary analyses show that the leakage direction is real but
+model-dependent: BLOSUM62-window passes the H1 and H3a rules, and ESM-2
+$k$NN drops from 0.349 to 0.013 under identity control
+($p = 1.86\times10^{-9}$), whereas ESM-2 ridge reverses the direction. Under
+identity shift, coverage falls from 0.904 to 0.539 (global intervals) and from
+0.911 to 0.648 (stratified). Probe-level influence is therefore not a sufficient
+statistic for benchmark leakage in this setting. No threshold was changed after
+the runs, and no model was promoted to primary.
+\end{abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_research_questions}
+\input{sections/04_methodology}
+\input{sections/05_experimental_setup}
+\input{sections/06_results}
+\input{sections/07_ablations}
+\input{sections/08_discussion}
+\input{sections/09_limitations}
+\input{sections/10_conclusion}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

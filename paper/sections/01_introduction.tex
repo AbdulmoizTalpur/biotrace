@@ -1,0 +1,104 @@
+\section{Introduction}
+\label{sec:intro}
+
+Protein language models learn representations from large unlabelled sequence
+corpora and are now used both to predict the functional effect of mutations and
+as the backbone of structure prediction \cite{Rives2021,Lin2023,Elnaggar2022}.
+Their evaluation, however, is overwhelmingly supervised: a labelled deep
+mutational scanning (DMS) assay is split into train and test rows, a probe or
+zero-shot scorer is fitted on the training rows, and Spearman rank correlation
+on the test rows becomes the headline number \cite{Notin2022,Notin2023,Meier2021,Dallago2021}.
+That protocol is fragile in ways the reporting rarely makes explicit.
+
+First, random row-level splits place near-duplicate variants on both sides of
+the split. A DMS assay consists of thousands of point mutants of a single
+protein, so two rows can differ by one substitution and still be treated as
+independent evidence. Such overlap can explain reported performance outright:
+Bernett et al.\ show that train/test overlap in protein--protein interaction
+benchmarks can account for the accuracy attributed to the model, and that
+minimising similarity reduces performance towards chance \cite{Bernett2024}.
+Second, even when exact duplicates are removed, homology between training and
+test sequences creates the same problem at a longer range; Kabir et al.\ report
+a consistent AUROC decline as maximum sequence identity between train and test
+is lowered, with the drop particularly pronounced below 40\% identity
+\cite{Kabir2024}. Third, a model may have seen the test protein during
+pretraining. Hermann et al.\ estimate by retraining that measured performance
+is distorted by pretraining leakage on average by a double-digit percentage
+\cite{Hermann2024}. Leakage is now recognised as a general reproducibility
+failure with a taxonomy of its own \cite{Kapoor2023}, and dedicated splitting
+tools exist to control it \cite{DataSAIL2025,GraphPart2023,SpanSeq2024,LeakPPI2024,RAPM2025}.
+What is missing is not awareness of leakage but a cheap, auditable way to
+predict \emph{where} it will bite.
+
+The obvious diagnostic is data attribution. Influence functions estimate how a
+single training point changes a prediction \cite{Koh2017}; TracIn avoids second
+derivatives by tracing gradient descent \cite{Pruthi2020}; datamodels require
+many retrainings \cite{Ilyas2022}; training-dynamics proxies need only one run
+\cite{Swayamdipta2020}. Attribution has already been used to \emph{improve}
+protein fitness prediction: Gordon et al.\ apply influence functions to ESM-2
+and fine-tune on low-likelihood regions \cite{Gordon2025}, and influence-guided
+coreset pruning has been studied for biological foundation models at scale
+\cite{PruningBioFM2025}. Neither line of work uses attribution to \emph{audit}
+a benchmark: to ask, before running an expensive retraining study, which assays
+are most likely to collapse once homology is controlled, and whether the same
+signal can be turned into a better training subset. That is the gap BioTrace
+targets.
+
+\paragraph{The constraint that shapes the design.}
+Attribution to ESM-2's pretraining corpus is not computable soundly. The exact
+corpus, its ordering and the checkpoint schedule are not public
+\cite{Lin2023}. Any claim of the form ``this benchmark score is inflated
+because the model saw this protein'' would therefore rest on an unavailable
+ground truth. BioTrace does not make that claim. It substitutes closed-form
+influence on a convex probe trained over \emph{frozen} ESM-2 embeddings on the
+accessible downstream training set, and treats that quantity as an explicitly
+biased proxy for PLM influence. The bias is not hand-waved: it is the subject
+of a mandatory synthetic validity check, and the paper is written so that a
+failed check turns the attribution contribution into a negative result rather
+than a silent overclaim.
+
+\paragraph{What this paper contributes.}
+\begin{enumerate}
+  \item A pre-registered leakage audit of protein fitness benchmarks under
+        three split families --- random, identity-controlled at
+        multiple thresholds, and held-out family --- on a CPU-feasible,
+        fingerprinted data freeze. Hypotheses, metrics, tests and decision
+        thresholds are frozen before execution (Section~\ref{sec:rq}).
+  \item A transparent attribution proxy: closed-form influence on a ridge probe
+        over frozen ESM-2 embeddings, with the approximation stated, the
+        feature-learning and non-convexity terms acknowledged, and a synthetic
+        gate that must pass before the proxy is used for any scientific claim
+        (Section~\ref{sec:method}).
+  \item Two attribution tests that go beyond describing leakage: whether the
+        concentration of training influence on near-homologs predicts an
+        assay's leakage delta, and whether attribution-guided subset selection
+        beats random selection at an equal budget on held-out families.
+  \item A provenance-conditioned conformal calibration protocol for uncertainty
+        under shift, positioned as a descendant of identity-stratified
+        conformal work in enzyme annotation \cite{CPEC2024}, with coverage and
+        interval width reported per identity stratum rather than only
+        marginally.
+\end{enumerate}
+
+\paragraph{Scope stated up front.}
+The data freeze is a \NumVariants-variant \emph{prefix sample} of a
+\SrcVariants-variant release, covering \NumAssays of \SrcAssays substitution
+assays. It is not the full benchmark, the sample is not random with respect to
+upstream row order, and assay-level conclusions are about the sampled prefix.
+The workhorse model is the smallest ESM-2 checkpoint, with a mid-size checkpoint
+on a small subset; no 650M-parameter model is run. The paper therefore makes
+claims about a documented, reproducible slice of the benchmark and about the
+\emph{method}, not about the absolute ranking of PLMs.
+
+\paragraph{Status of this manuscript.}
+The pre-registered experiments have executed and are reported in
+Section~\ref{sec:results}. Five runs (\runid{RUN-0006}--\runid{RUN-0010})
+supersede the earlier \runid{RUN-0001}--\runid{RUN-0005}, whose identity and
+family conditions were invalidated by the clustering defect documented in
+DEC-0014. The result is negative for the primary protocol: none of the
+pre-registered attribution, selection or calibration hypotheses is accepted at
+the frozen thresholds for the model registered as primary. Two secondary
+sequence representations show the expected leakage direction, one of them with
+a large effect, and this model-dependence is the paper's main positive signal.
+We report the nulls as nulls, retain the registered thresholds unchanged, and do
+not present synthetic plumbing records as biological evidence.

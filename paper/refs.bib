@@ -1,0 +1,306 @@
+% BioTrace bibliography.
+% Every entry below is copied from REFERENCES.md (authoritative metadata,
+% verified during BT-LIT2-VERIFY on 2026-12-06). Do not add an entry that is
+% not traceable to that file.
+%
+% Conventions:
+%  - key = [FirstAuthorYear], identical to the key used in REFERENCES.md;
+%  - author lists use exactly the names/initials recorded there; "and others"
+%    is used where REFERENCES.md uses "et al.";
+%  - where REFERENCES.md records a DOI, the doi field is filled; otherwise the
+%    URL from REFERENCES.md is given.
+
+% ---------------------------------------------------------------------------
+% A. Protein language models and benchmarks
+% ---------------------------------------------------------------------------
+
+@article{Rives2021,
+  author  = {Rives, Alexander and Meier, Joshua and Sercu, Tom and others},
+  title   = {Biological structure and function emerge from scaling unsupervised learning to 250 million protein sequences},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume  = {118},
+  number  = {15},
+  pages   = {e2016239118},
+  year    = {2021},
+  doi     = {10.1073/pnas.2016239118},
+  note    = {ESM-1b. PMID 33876751}
+}
+
+@article{Elnaggar2022,
+  author  = {Elnaggar, Ahmed and Heinzinger, Michael and Dallago, Christian and others},
+  title   = {ProtTrans: Toward Understanding the Language of Life Through Self-Supervised Learning},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {44},
+  number  = {10},
+  pages   = {7112--7127},
+  year    = {2022},
+  url     = {https://ieeexplore.ieee.org/document/9477085},
+  note    = {arXiv:2007.06225; ProtBERT/ProtT5 baseline family}
+}
+
+@article{Lin2023,
+  author  = {Lin, Zeming and Akin, Halil and Rao, Roshan and Hie, Brian and others and Rives, Alexander},
+  title   = {Evolutionary-scale prediction of atomic-level protein structure with a language model},
+  journal = {Science},
+  volume  = {379},
+  number  = {6637},
+  pages   = {1123--1130},
+  year    = {2023},
+  doi     = {10.1126/science.ade2574},
+  note    = {ESM-2/ESMFold. PMID 36927031. Exact pretraining corpus and checkpoint order are not released}
+}
+
+@inproceedings{Rao2019,
+  author    = {Rao, Roshan and Bhattacharya, Nicholas and Thomas, Neil and others},
+  title     = {Evaluating Protein Transfer Learning with {TAPE}},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {32},
+  year      = {2019},
+  url       = {https://proceedings.neurips.cc/paper/2019/hash/37f65c068b7723cd7809ee2d31d7861c-Abstract.html},
+  note      = {arXiv:1906.08230; holds out ~1\% of Pfam families}
+}
+
+@inproceedings{Meier2021,
+  author    = {Meier, Joshua and Rao, Roshan and Verkuil, Robert and Liu, Quan and Sercu, Tom and Rives, Alexander},
+  title     = {Language models enable zero-shot prediction of the effects of mutations on protein function},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {34},
+  year      = {2021},
+  url       = {https://proceedings.neurips.cc/paper/2021/file/f51338d736f95dd42427296047067694-Paper.pdf},
+  note      = {ESM-1v; zero-shot masked-marginal scoring}
+}
+
+@inproceedings{Dallago2021,
+  author    = {Dallago, Christian and Mou, Jody and Johnston, Kieran E. and Wittmann, Bruce J. and Bhattacharya, Sarthak and Goldman, Ben and Madani, Ali and Yang, Kevin K.},
+  title     = {{FLIP}: Benchmark tasks in fitness landscape inference for proteins},
+  booktitle = {NeurIPS Datasets and Benchmarks Track},
+  year      = {2021},
+  url       = {https://openreview.net/forum?id=p2dMLEwL8tF}
+}
+
+@inproceedings{Notin2022,
+  author    = {Notin, Pascal and Dias, Mafalda and Frazer, Jonathan and Marchena-Hurtado, Javier and Gomez, Aidan N. and Marks, Debora S. and Gal, Yarin},
+  title     = {Tranception: Protein Fitness Prediction with Autoregressive Transformers and Inference-time Retrieval},
+  booktitle = {Proceedings of the 39th International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {162},
+  pages     = {16990--17017},
+  year      = {2022},
+  url       = {https://proceedings.mlr.press/v162/notin22a.html},
+  note      = {arXiv:2205.13760; introduces ProteinGym}
+}
+
+@inproceedings{Notin2023,
+  author    = {Notin, Pascal and Kollasch, Aaron W. and Ritter, Daniel and van Niekerk, Lood and Paul, Steffanie and Spinner, Han and Rollins, Nathan and Shaw, Aaron and Weitzman, Ruben and Frazer, Jonathan and Dias, Mafalda and Franceschi, Dora and Orenbuch, Rose and Gal, Yarin and Marks, Debora S.},
+  title     = {{ProteinGym}: Large-Scale Benchmarks for Protein Fitness Prediction and Design},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track},
+  year      = {2023},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2023/hash/cac723e5ff29f65e3fcbb0739ae91bee-Abstract-Datasets_and_Benchmarks.html},
+  note      = {This is the NeurIPS proceedings title. A bioRxiv v1 (DOI 10.1101/2023.12.07.570727) exists with a different word order; no arXiv version exists}
+}
+
+@article{Verkuil2022,
+  author  = {Verkuil, Robert and Kabeli, Ori and Du, Yilun and Wicky, Basile I. M. and Milles, Lukas and Dauparas, Justas and Baker, David and Ovchinnikov, Sergey and Sercu, Tom and Rives, Alexander},
+  title   = {Language models generalize beyond natural proteins},
+  journal = {bioRxiv},
+  year    = {2022},
+  doi     = {10.1101/2022.12.21.521521},
+  note    = {v1; novelty claim rests on BLAST non-matches}
+}
+
+% ---------------------------------------------------------------------------
+% B. Homology leakage and memorisation
+% ---------------------------------------------------------------------------
+
+@article{Kabir2024,
+  author  = {Kabir, Anowarul and Moldwin, Aaron and Bromberg, Yana and Shehu, Amarda},
+  title   = {In the twilight zone of protein sequence homology: do protein language models learn protein structure?},
+  journal = {Bioinformatics Advances},
+  volume  = {4},
+  number  = {1},
+  pages   = {vbae119},
+  year    = {2024},
+  doi     = {10.1093/bioadv/vbae119},
+  note    = {PMID 39183802; mean AUROC drop of 7.6\% across eight PLMs as max identity falls from 95\% to 10\% at SCOP Superfamily level}
+}
+
+@article{Bernett2024,
+  author  = {Bernett, Judith and Blumenthal, David B. and List, Markus},
+  title   = {Cracking the black box of deep sequence-based protein-protein interaction prediction},
+  journal = {Briefings in Bioinformatics},
+  volume  = {25},
+  number  = {2},
+  pages   = {bbae076},
+  year    = {2024},
+  doi     = {10.1093/bib/bbae076},
+  note    = {PMID 38446741}
+}
+
+@inproceedings{Hermann2024,
+  author    = {Hermann, Leon and Fiedler, Tim and Nguyen, Huy An and Nowicka, Maria and Bartoszewicz, Jaroslaw M.},
+  title     = {Beware of Data Leakage from Protein {LLM} Pretraining},
+  booktitle = {Proceedings of Machine Learning Research (PMLR), Machine Learning in Computational Biology (MLCB)},
+  volume    = {261},
+  pages     = {106--116},
+  year      = {2024},
+  url       = {https://proceedings.mlr.press/v261/hermann24a.html},
+  note      = {Reports that measured performance is distorted by an average of 11.1\% by pretraining leakage}
+}
+
+@article{Kapoor2023,
+  author  = {Kapoor, Sayash and Narayanan, Arvind},
+  title   = {Leakage and the reproducibility crisis in machine-learning-based science},
+  journal = {Patterns},
+  volume  = {4},
+  number  = {9},
+  pages   = {100804},
+  year    = {2023},
+  doi     = {10.1016/j.patter.2023.100804},
+  note    = {PMID 37720327}
+}
+
+@article{DataSAIL2025,
+  author  = {Joeres, Roman and Blumenthal, David B. and Kalinina, Olga V.},
+  title   = {Data splitting to avoid information leakage with {DataSAIL}},
+  journal = {Nature Communications},
+  volume  = {16},
+  number  = {1},
+  pages   = {3337},
+  year    = {2025},
+  doi     = {10.1038/s41467-025-58606-8},
+  note    = {PMID 40199913; a separate Addendum exists (Nat Commun 17:1597, 2026)}
+}
+
+@article{GraphPart2023,
+  author  = {Teufel, Felix and G{\'\i}slason, Magn{\'u}s H. and Almagro Armenteros, Jos{\'e} Juan and Johansen, Alexander R. and Winther, Ole and Nielsen, Henrik},
+  title   = {{GraphPart}: homology partitioning for biological sequence analysis},
+  journal = {NAR Genomics and Bioinformatics},
+  volume  = {5},
+  number  = {4},
+  pages   = {lqad088},
+  year    = {2023},
+  doi     = {10.1093/nargab/lqad088},
+  note    = {PMID 37850036}
+}
+
+@article{SpanSeq2024,
+  author  = {Ferrer Florensa, Alfred and Almagro Armenteros, Jos{\'e} Juan and Nielsen, Henrik and Aarestrup, Frank M. and Clausen, Philip T. L. C.},
+  title   = {{SpanSeq}: similarity-based sequence data splitting method for improved development and assessment of deep learning projects},
+  journal = {NAR Genomics and Bioinformatics},
+  volume  = {6},
+  number  = {3},
+  pages   = {lqae106},
+  year    = {2024},
+  doi     = {10.1093/nargab/lqae106},
+  note    = {PMID 39157582}
+}
+
+@misc{LeakPPI2024,
+  author       = {Bushuiev, Anton and Bushuiev, Roman and Sedlar, Jiri and Pluskal, Tom{\'a}{\v s} and Damborsky, Jiri and Mazurenko, Stanislav and Sivic, Josef},
+  title        = {Revealing data leakage in protein interaction benchmarks},
+  howpublished = {arXiv:2404.10457 [cs.LG]},
+  year         = {2024},
+  url          = {https://arxiv.org/abs/2404.10457},
+  note         = {Preprint, v1 only (16 Apr 2024); no peer-reviewed version or v2 found}
+}
+
+@inproceedings{RAPM2025,
+  author    = {Wu, J. and Liu, Z. and Cao, H. and Li, H. and Feng, B. and Shu, Z. and Yu, K. and Yuan, L. and Li, Y.},
+  title     = {Rethinking Text-based Protein Understanding: Retrieval or {LLM}?},
+  booktitle = {Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  pages     = {23726--23746},
+  year      = {2025},
+  url       = {https://aclanthology.org/2025.emnlp-main.1211/},
+  note      = {IDEA-XL, RAPM; arXiv:2505.20354}
+}
+
+% ---------------------------------------------------------------------------
+% C. Data attribution and influence
+% ---------------------------------------------------------------------------
+
+@inproceedings{Koh2017,
+  author    = {Koh, Pang Wei and Liang, Percy},
+  title     = {Understanding Black-box Predictions via Influence Functions},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {70},
+  pages     = {1885--1894},
+  year      = {2017},
+  url       = {https://proceedings.mlr.press/v70/koh17a.html},
+  note      = {arXiv:1703.04730; classical influence, fragile under non-convexity}
+}
+
+@inproceedings{Pruthi2020,
+  author    = {Pruthi, Garima and Liu, Frederick and Kale, Satyen and Sundararajan, Mukund},
+  title     = {Estimating Training Data Influence by Tracing Gradient Descent},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {33},
+  year      = {2020},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2020/hash/e6385d39ec9394f2f3a354d9d2b88eec-Abstract.html},
+  note      = {TracIn; arXiv:2002.08484}
+}
+
+@inproceedings{Ilyas2022,
+  author    = {Ilyas, Andrew and Park, Sung Min and Engstrom, Logan and Leclerc, Guillaume and Madry, Aleksander},
+  title     = {Datamodels: Understanding Predictions with Data and Data with Predictions},
+  booktitle = {Proceedings of the 39th International Conference on Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {162},
+  pages     = {9525--9587},
+  year      = {2022},
+  url       = {https://proceedings.mlr.press/v162/ilyas22a.html},
+  note      = {arXiv:2202.00622; requires many retrainings}
+}
+
+@inproceedings{Swayamdipta2020,
+  author    = {Swayamdipta, Swabha and Schwartz, Roy and Lourie, Nicholas and Wang, Yizhong and Hajishirzi, Hannaneh and Smith, Noah A. and Choi, Yejin},
+  title     = {Dataset Cartography: Mapping and Diagnosing Datasets with Training Dynamics},
+  booktitle = {Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  pages     = {9275--9293},
+  year      = {2020},
+  url       = {https://aclanthology.org/2020.emnlp-main.746}
+}
+
+@inproceedings{Gordon2025,
+  author    = {Gordon, C. and Lu, A. X. and Abbeel, P.},
+  title     = {Protein Language Model Fitness is a Matter of Preference},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2025},
+  url       = {https://proceedings.iclr.cc/paper_files/paper/2025/hash/62cf81a87f367758cebabce08e8d40d8-Abstract-Conference.html},
+  note      = {Also NeurIPS 2024 MLSB workshop oral; bioRxiv DOI 10.1101/2024.10.03.616542. Closest prior art. Uses influence functions to fine-tune ESM-2 650M}
+}
+
+@misc{PruningBioFM2025,
+  author       = {Wu, Y. and Jiang, J. and Ye, X. and Wang, Y. and Zhou, C. and Xu, Y. and Chen, J. and Hu, H. and Zhang, W. and Jin, C. and Yuan, J. and Li, Y.},
+  title        = {Investigating Data Pruning for Pretraining Biological Foundation Models at Scale},
+  howpublished = {arXiv:2512.12932 [v1 2025-12-15; v2 2026-02-09]},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2512.12932},
+  note         = {Accepted by AAAI 2026; influence-guided coreset pruning for BioFMs}
+}
+
+% ---------------------------------------------------------------------------
+% D. Reliability and uncertainty
+% ---------------------------------------------------------------------------
+
+@article{CPEC2024,
+  author  = {Ding, K. and Luo, J. and Luo, Y.},
+  title   = {Leveraging conformal prediction to annotate enzyme function space with limited false positives},
+  journal = {PLOS Computational Biology},
+  volume  = {20},
+  number  = {5},
+  pages   = {e1012135},
+  year    = {2024},
+  doi     = {10.1371/journal.pcbi.1012135},
+  note    = {CPEC. PMID 38809942; validates false-discovery-rate control across sequence-identity strata}
+}
+
+@inproceedings{Kermut2024,
+  author    = {Groth, F. T. and Kerrn, J. and Olsen, L. R. and Salomon, J. and Boomsma, W.},
+  title     = {Kermut: Composite kernel regression for protein variant effects},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {37},
+  year      = {2024},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2024/file/34547650b2ca69d91f3b3c3ae8b21962-Paper-Conference.pdf},
+  note      = {arXiv:2407.00002; provides GP posterior variance}
+}

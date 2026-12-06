@@ -39,7 +39,7 @@ If data cannot be downloaded, experiments cannot run, or a citation cannot be ve
 
 ## DEC-0008 — Final primary question after literature review (2026-12-06)
 
-BT-LIT-1 found the closest prior art **[Gordon2025]** (ICLR 2025): EK-FAC influence on ESM-2, a power-law homology tail, and fine-tuning on low-likelihood regions. It does NOT predict benchmark-level performance, attach calibrated uncertainty, or evaluate under homology-controlled splits. **[PruningBioFM2025]** also covers influence-guided coreset pruning, so naive "attribution-guided selection" is not novel alone.
+BT-LIT-1 found the closest prior art **[Gordon2025]** (ICLR 2025): influence functions on ESM-2 (the specific label EK-FAC/Kronfluence was not confirmed — see DEC-0012), a power-law homology tail, and fine-tuning on low-likelihood regions. It does NOT predict benchmark-level performance, attach calibrated uncertainty, or evaluate under homology-controlled splits. **[PruningBioFM2025]** also covers influence-guided coreset pruning, so naive "attribution-guided selection" is not novel alone.
 
 Final primary question: *On accessible downstream DMS training data, does attribution to the training set (a) predict which assays collapse under identity-controlled splits, and (b) guide data selection that improves held-out-family generalisation, and (c) can provenance-conditioned conformal calibration restore valid uncertainty under shift?*
 
@@ -60,3 +60,28 @@ Added before Phase 4; together with DEC-0005 these are the complete frozen regis
 ## DEC-0011 — Validity gate before the main contribution (2026-12-06)
 
 EXP-0000 is a mandatory first run: check that probe-level attribution ranks assays in the same order as the retraining-based leakage effect reported by **[Hermann2024]** where comparable data exist, and check seed stability of attribution rankings. If the validity check fails, the attribution-based contribution is reported as a negative result and the paper pivots to the descriptive leakage study (H1-H4). This prevents building a method on an unvalidated proxy. Status: ACCEPTED.
+
+## DEC-0012 — Citation metadata corrections from BT-LIT2-VERIFY (2026-12-06)
+
+BT-LIT2-VERIFY checked 12 previously flagged citations against primary sources actually fetched. **Gordon2025** byline is Gordon C, Lu AX, Abbeel P (not Gordon G, Lu X); Table 1 reports Activity 0.441->0.461, Mean Spearman 0.439->0.462, Weighted Mean 0.419->0.443 at epsilon=-1.4. The specific label EK-FAC/Kronfluence was NOT confirmed from the abstract or Table 1, so the DEC-0008 method wording is superseded: use "influence functions" until the methods/appendix are checked. Also corrected: Hermann L et al.; Kabir A et al. (7.6% mean AUROC drop across 8 PLMs, SCOP Superfamily level, decline pronounced below 40% identity); Bernett J, Blumenthal DB, List M. Bylines for DataSAIL, GraphPart, SpanSeq, leaky-PPI (preprint, v1 only), RAPM, PruningBioFM2025 (AAAI 2026) and CPEC2024 are now verified. **REFERENCES.md is authoritative for all bibliographic metadata.** Status: ACCEPTED.
+
+## DEC-0013 — Extraction scope actually achieved (2026-12-06)
+
+The real 60k ProteinGym ESM-2 extraction completed with integrity gate PASS: 30/30 assays, 60,000/60,000 rows, 52,372 unique sequences, float16, 320-dim, layer -1 mean pooling, 1.912 h wall-clock at 7.61 unique seq/s, all shard SHA-256 hashes and row counts verified, NaN/Inf = 0. Evidence: `results/runs/embed_manifest.json` (git_sha c25e84909569359a762b62a29c4660e694693ba1).
+
+Two planned items were NOT run and must not be claimed anywhere: (1) **t12_35M** — projected 4.3804 h for the 6-assay subset exceeded the 4 h budget, so the model-size scaling comparison (EXP-0006) is impossible in this compute envelope; (2) **FLIP embeddings** — skipped because ProteinGym consumed the primary CPU budget; re-run with `--include-flip` if budget permits. These are budget-driven scope reductions under DEC-0003, not failed experiments. All downstream claims use t6_8M ProteinGym embeddings only, with the 60k prefix-sample caveat from DEC-0004. Status: ACCEPTED.
+
+## DEC-0014 — Independent review verdict and remediation (2026-12-06)
+
+BT-REVIEW-1 (read-only independent pass) verdict: **NOT READY**. Three P0 defects found; remediation dispatched with ownership preserved (data worker: homology/splits; experiment worker: run_experiments).
+
+- **P0-1** `homology.py` k-mer `Dice**(1/k)` estimate saturates for long proteins: Zika vs HIV estimated 0.591 vs true pairwise identity 0.067; `cluster_by_identity` on the 30 real assay representatives produced 4 clusters at 0.3 (exact pairwise gives 23) and 16 at 0.5 (vs 25). Consequence: the identity 0.3/0.5/0.7 conditions in RUN-0001 were not identity-controlled (0.3 trained on 1 assay and tested on 29 for most seeds; H2 computed on only 9 of 30 assays). **RUN-0001 and RUN-0002 identity/family conclusions are INVALID and superseded pending a corrected re-run (planned RUN-0006/RUN-0007).** No H1/H2/H3a claim may be drawn from them.
+- **P0-2** `stage_conformal` index misalignment (`run_experiments.py:1477`): `calib_df` retains a non-RangeIndex while `calib_pred` is reset; `.assign` aligned on index giving 5400/6000 NaN preds, which would crash RUN-0005. Fix: reset index before groupby.
+- **P0-3** `splits.py:_counts` forces one validation group even at val_frac=0.0, so the "50/50" family split trained on 1 of only 4 coarse `family_label` groups (train_assays 2-16 across seeds). Also disclosed: `family_label` is a 4-level functional proxy (coarse_selection_type), not a sequence-homology family; H3a wording must say "held-out functional group".
+- **P1-4** statecheck prose-bullet false duplicate (EXPERIMENTS.md bullet starting with "- EXP-0000"): fixed by rewording the bullet; registry rows remain the declarations.
+- **P1-5** identity/family seeds saturate (seeds 2-4 byte-identical splits): 5 seeds do NOT give 5 independent configurations; report as a limitation.
+- **P1-6** H4 "ensemble dispersion" over a deterministic HistGradientBoosting is floating-point noise (1.39e-14 random vs 2.40e-14 identity, p=0.5184). Decision: the dispersion component of H4 is **NOT TESTABLE** with this baseline and its p-value must not be reported as evidence either way; the registered conformal interval-width/coverage tests remain H4's valid evidence.
+- **P1-7** H7 accept rule was implemented over identity bins, not the provenance strata registered in DEC-0010. Decision: correct the implementation to the registered provenance-strata partition (implementation-to-registration correction, not post-hoc tuning); report n_evaluated_strata honestly.
+- **P2 disclosures:** BLAT_ECOLX_Deng_2012 and BLAT_ECOLX_Stiffler_2015 have identical sequence sets; 7,628 of 60,000 rows are exact duplicates that can straddle the random split (disclose as leakage-positive condition); three different identity definitions exist in the codebase (clustering, conformal shift, leakage module) and are not comparable; configs/*.yaml drift from executed values (executed RUN config dicts are authoritative); git_dirty=true at RUN time means the SHA alone does not reproduce the run; bootstrap CI currently uses the seed-0 per-assay rho vector only.
+
+Status: ACCEPTED. RUN-0001/RUN-0002 kept on disk for history, marked superseded; re-runs planned as RUN-0006 (classical, fixed splits) and RUN-0007 (stats, fixed splits).

@@ -1,0 +1,95 @@
+\section{Research Questions and Pre-registered Hypotheses}
+\label{sec:rq}
+
+The study is organised around one primary question, stated in
+DEC-0008, and four sub-questions. All hypotheses, metrics and thresholds below
+were frozen before any Phase~4 experiment (DEC-0005, DEC-0010); changing them
+requires a new decision entry and invalidates the confirmatory status of the
+affected analysis.
+
+\paragraph{Primary question.}
+On accessible downstream DMS training data, does attribution to the training
+set (a) predict which assays collapse under identity-controlled splits, and
+(b) guide data selection that improves held-out-family generalisation, and
+(c) can provenance-conditioned conformal calibration restore valid uncertainty
+under shift?
+
+\paragraph{RQ1 --- Does random splitting inflate reported performance?}
+If near-duplicate variants dominate the test set, the random-split score should
+exceed the score obtained when train and test are separated by an identity
+ceiling. We quantify the gap per assay rather than only in aggregate, because
+the primary question is which assays collapse, not whether the mean moves.
+
+\paragraph{RQ2 --- Is the effect monotone in the identity ceiling?}
+A leakage explanation predicts a gradient: tightening the ceiling from 70\% to
+50\% to 30\% should reduce performance monotonically. A flat or non-monotone
+profile would suggest that something other than near-duplicate overlap drives
+the random-split advantage.
+
+\paragraph{RQ3 --- Does performance survive a held-out family?}
+Identity control removes near-duplicates but not the broader problem of
+generalising to a functionally distinct group. Holding out whole families is a
+stricter test, and it is the setting in which attribution-guided selection is
+evaluated.
+
+\paragraph{RQ4 --- Does uncertainty remain valid under shift?}
+A model can be accurate and overconfident at the same time. We ask whether
+ensemble dispersion and conformal interval width grow, and whether empirical
+coverage falls, when the evaluation set is shifted by identity or family
+splitting.
+
+Table~\ref{tab:hypotheses} lists the seven pre-registered hypotheses, their
+tests, and the acceptance rules. The rules are deliberately conjunctive where
+practical: a significant $p$-value alone is not sufficient, and an effect-size
+floor is required for the leakage and selection claims.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Pre-registered hypotheses and decision rules (DEC-0005, DEC-0010).
+``$\rho$'' is per-assay Spearman rank correlation; the aggregate is the mean
+across assays with a bootstrap confidence interval over assays. Thresholds are
+frozen and are not tuned after seeing results.}
+\label{tab:hypotheses}
+\begin{tabular}{@{}p{0.06\linewidth}p{0.46\linewidth}p{0.40\linewidth}@{}}
+\toprule
+ID & Hypothesis & Accept only if \\
+\midrule
+H1 & $\rho_{\text{random}} > \rho_{\text{identity50}}$ (leakage inflation) &
+     $p < 0.05$ and Cliff's $\delta > 0.2$; otherwise report a null \\
+H2 & $\rho$ decreases as the identity ceiling falls $0.7 \to 0.5 \to 0.3$ &
+     Page's trend test $p < 0.05$ \\
+H3 & Held-out-family $\rho$ is below random $\rho$, and attribution-guided
+     selection reduces the gap &
+     each component $p < 0.05$ on paired assays \\
+H4 & Ensemble dispersion and conformal width increase, and coverage drops,
+     on identity/family splits versus random &
+     paired test on interval width $p < 0.05$ \\
+H5 & Influence concentration on near-homologs correlates with the leakage
+     delta $\rho_{\text{random}} - \rho_{\text{identity50}}$ &
+     Spearman $\rho > 0$ and $p < 0.05$ across assays \\
+H6 & At equal selection budget, attribution-guided subsets beat random subsets
+     on held-out-family $\rho$ &
+     paired Wilcoxon $p < 0.05$ and Cliff's $\delta > 0$ \\
+H7 & Provenance-stratified conformal intervals are closer to nominal coverage
+     than global intervals on low-identity assays &
+     $|\text{coverage} - 0.9|$ smaller on $\geq 4$ of 5 strata and paired width
+     test $p < 0.05$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Why H5 is the load-bearing hypothesis.}
+H1--H4 describe leakage. H5 is the one that would make attribution useful as an
+early-warning statistic: if influence concentrated on near-homologs predicts
+which assay will lose the most when homology is controlled, then a practitioner
+can triage a benchmark without running every split. H6 asks the complementary
+intervention question, and H7 asks whether the reliability layer is salvageable
+once the split is honest. If H5 fails, the paper still reports H1--H4 as a
+descriptive audit and the attribution contribution is labelled a negative
+result, per the validity gate in Section~\ref{sec:method}.
+
+\paragraph{Exploratory analyses.}
+Model-size scaling (t6 versus t12) and the baseline comparison are exploratory
+and are reported as such in Section~\ref{sec:ablations}. They are not part of
+the confirmatory family and cannot rescue a failed hypothesis.

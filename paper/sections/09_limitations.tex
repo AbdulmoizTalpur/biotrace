@@ -1,0 +1,133 @@
+\section{Limitations}
+\label{sec:limitations}
+
+The limitations below are stated as constraints on interpretation, not as
+caveats to be discounted. Each one bounds a claim the paper would otherwise be
+tempted to make.
+
+\begin{enumerate}
+
+\item \textbf{No pretraining-corpus attribution.}
+ESM-2's exact pretraining corpus, its ordering and the checkpoint schedule are
+not public \cite{Lin2023}. It is therefore impossible to compute sound
+attribution to the data the language model actually saw. All attribution in
+this paper is closed-form influence on a convex probe over frozen embeddings,
+trained on the accessible downstream training set. It is a biased proxy:
+first-order, feature-learning-free, and attributable to the probe rather than
+to the PLM. We do not claim that any ProteinGym score is inflated because the
+model saw a specific protein; we claim at most that accessible training data
+predicts sensitivity to homology-aware splitting. The synthetic validity gate
+quantifies internal consistency of the estimator, not equivalence to corpus
+influence.
+
+\item \textbf{Prefix-sample scope.}
+The freeze contains \NumVariants{} variants from \NumAssays{} assays, taken as
+the first 2{,}000 upstream rows per assay, out of roughly \SrcVariants{}
+variants and \SrcAssays{} substitution assays in the release. The sample is
+deterministic but not random with respect to upstream ordering. Assay-level
+results describe the sampled prefix. Nothing in this paper supports a claim
+about the full ProteinGym benchmark, about indel assays, or about the relative
+ranking of PLMs at release scale.
+
+\item \textbf{Identity splitting within one assay collapses.}
+Variants of a single DMS assay are near-identical sequences. Under
+single-linkage clustering at any of the configured ceilings, an entire assay
+falls into one cluster, so a within-assay identity split degenerates. Identity
+analyses are therefore cross-assay and pooled; the reported identity split is
+not a within-assay partition. The clustering backend is a pure-Python fallback
+because MMseqs2 is unavailable. Equal-length pairs use exact ungapped identity;
+unequal-length pairs use a $k$-mer estimate (Dice coefficient to the power
+$1/k$). This is not a gapped alignment, and single-linkage can chain through
+intermediates. The fallback is intended for at most a few thousand sequences,
+which further restricts the scale of the identity analysis. In the executed
+freeze, 30 assay representatives yield 22 clusters at 0.3 and 25 at both 0.5 and
+0.7, with identical membership at 0.5 and 0.7; the two higher ceilings therefore
+produce byte-identical splits, and the registered three-point identity gradient
+is effectively a two-point comparison.
+
+\item \textbf{Synthetic validity gate only.}
+The gate that licenses the attribution analysis is run on synthetic data. The
+repository records \artifact{results/runs/exp0000_validity.json} and
+\artifact{results/runs/probe_smoke.json} as synthetic plumbing checks; they
+are not biological evidence and are not reported as model performance. The gate
+passed its three frozen checks (Spearman 0.989, top-$k$ overlap 0.800, minimum
+seed stability 0.659 against thresholds 0.90, 0.60 and 0.50), which shows that
+the influence implementation ranks points consistently with leave-one-out
+retraining on data with a known answer. It does not show that the same ranking
+is scientifically valid on ProteinGym, and it does not validate the proxy
+against corpus influence. The H5 and H6 nulls are therefore not evidence that
+the proxy is broken in general; they are evidence that it did not work in this
+executed setting.
+
+\item \textbf{CPU runtime envelope.}
+All computation is CPU-only on a single machine. The workhorse is the
+six-layer, 320-dimensional ESM-2 checkpoint; the twelve-layer checkpoint was
+planned for a small assay subset but skipped because its projected 4.38-hour
+extraction exceeded the four-hour calibration budget (DEC-0013), so no
+model-size comparison exists. The FLIP secondary benchmark was skipped for the
+same reason. 650M-parameter and larger models are excluded by policy. The
+embedding calibration gate projects the primary extraction against a four-hour
+budget, and the sweep is reduced if the projection exceeds eight hours. This
+limits model scale, the number of ablations that can be run, and the precision
+of small effects. It also means the study cannot speak to scaling-law behaviour,
+which requires models and compute far beyond the envelope.
+
+\item \textbf{Five seeds, fewer independent partitions.}
+Every setting is run with five training seeds (0--4) and all five are reported.
+Five seeds support the pre-registered paired tests but give a coarse estimate of
+seed variance; a difference smaller than the across-seed spread is not
+interpretable as an effect, and the ablation section reports that spread
+explicitly. For the identity and family schemes, seeds 2--4 produce identical
+splits, so the five labels do not correspond to five independent cluster
+configurations; seed-level variance is underestimated for those arms. The
+bootstrap interval in the split table uses the seed-0 per-assay vector rather
+than a seed-mean bootstrap, which is a documented deviation. We do not select
+the best seed, and we do not add seeds after seeing results.
+
+\item \textbf{Executed-protocol deviations.}
+Three deviations from the registered analysis bound the results. First, H5
+correlates influence concentration with the leakage delta of
+\texttt{embed\_ridge}, the model whose identity-split performance is higher than
+its random-split performance; the correlation target therefore has the opposite
+sign from the collapse H5 was written to predict. Second, H6 evaluates guided
+versus random selection on random-split test rows, not on held-out functional
+groups as the registration wording states. Third, the five scientific runs were
+executed with \texttt{git\_dirty=true}: the recorded SHA does not by itself
+reproduce the tree, and the embedded configuration dictionaries, not the YAML
+files, are authoritative. The earlier \runid{RUN-0001}--\runid{RUN-0005}
+records are superseded and are excluded.
+
+\item \textbf{Pre-registered thresholds.}
+Hypotheses, metrics, tests and decision thresholds were frozen before any
+experiment (DEC-0005, DEC-0010). They are not tuned after seeing results.
+Specifically, H1 requires both $p < 0.05$ and Cliff's $\delta > 0.2$; H2 uses
+Page's trend test at $p < 0.05$ across ceilings of 70\%, 50\% and 30\%; H5
+requires a positive Spearman correlation with $p < 0.05$ across assays; H6
+requires a paired Wilcoxon $p < 0.05$ with Cliff's $\delta > 0$; H7 requires
+closer-to-nominal coverage on at least four of five strata plus a paired width
+test at $p < 0.05$. Any analysis outside this set is labelled exploratory and is
+excluded from the confirmatory claims, even if it is more favourable.
+
+\end{enumerate}
+
+\paragraph{Additional constraints.}
+Four further limits apply. Multi-site mutants are parsed by their leftmost
+substitution only, so the position and residue columns are an incomplete
+representation; the full mutant string is retained but not decomposed. Sequences
+longer than 1{,}024 tokens are truncated with a logged count, which can remove
+signal from long proteins. Conformal coverage computed on the same rows used for
+calibration is in-sample and optimistic; marginal coverage is not guaranteed
+within a stratum, and the executed calibration shows exactly that (global
+in-distribution coverage 0.904 while the Eukaryote stratum is covered at 0.43).
+The stratified procedure repairs that stratum only with a calibration quantile
+of 12{,}824.7 and a mean width of 25{,}649, so coverage and informativeness must
+be read together. Finally, the study runs on one operating system and one
+hardware configuration, so runtime numbers are not portable performance claims.
+
+\paragraph{What is not claimed.}
+We do not claim that any PLM has memorised a specific assay, that attribution
+to downstream data is equivalent to attribution to pretraining data, that the
+freeze represents ProteinGym, or that the method generalises to models larger
+than the ones run. The paper's claims are conditional on the documented freeze
+and the frozen tests, and the attribution claims are further limited by a gate
+validated only on synthetic data.

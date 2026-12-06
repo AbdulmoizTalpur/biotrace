@@ -139,3 +139,91 @@ def test_pairwise_identity() -> None:
     # Unequal lengths fall back to gapped SequenceMatcher ratio, in (0, 1).
     value = homology.pairwise_identity("AAAA", "AAAAAA")
     assert 0.0 < value < 1.0
+
+
+def _realistic_unrelated_sequences() -> list[str]:
+    """Protein-like sequences with distinct compositions and long lengths.
+
+    Random sequences over the full 20-letter alphabet, but each enriched in a
+    different 5-residue subset.  Unlike the old AAAAAA-vs-CCCCCC toys, these
+    share the 3-mer universe and are long enough to expose the saturation bug
+    while still having genuinely low exact identity.
+    """
+    alphabet = np.array(list("ACDEFGHIKLMNPQRSTVWY"))
+    lengths = [300, 450, 650, 850, 1100, 1500, 2200, 3423]
+    subset_rng = np.random.default_rng(7)
+    seqs: list[str] = []
+    for offset, length in enumerate(lengths):
+        # Each sequence is enriched in a different 5-residue subset, with a
+        # small uniform background over all 20 residues.  Compositions are
+        # distinct, but every sequence still uses the full 3-mer universe, so
+        # the old k-mer estimate would be badly inflated.
+        subset = subset_rng.choice(20, size=5, replace=False)
+        weights = np.full(20, 0.2 / 15.0)
+        weights[subset] = 0.8 / 5.0
+        rng = np.random.default_rng(20241206 + offset)
+        indices = rng.choice(20, size=length, p=weights)
+        seqs.append("".join(alphabet[indices]))
+    return seqs
+
+
+def test_realistic_unrelated_sequences_have_low_identity() -> None:
+    seqs = _realistic_unrelated_sequences()
+    assert max(map(len, seqs)) >= 3000
+    for i in range(len(seqs)):
+        for j in range(i + 1, len(seqs)):
+            identity = homology.pairwise_identity(seqs[i], seqs[j])
+            assert identity < 0.15, (i, j, len(seqs[i]), len(seqs[j]), identity)
+
+
+def test_realistic_unrelated_sequences_do_not_co_cluster() -> None:
+    seqs = _realistic_unrelated_sequences()
+    # Regression for the saturated k-mer estimate: unrelated long proteins
+    # must stay separate even at the loosest documented threshold.
+    for threshold in (0.3, 0.5, 0.7):
+        labels = homology.cluster_by_identity(seqs, threshold)
+        assert len(set(labels)) == len(seqs), (threshold, labels)
+        assert labels == list(range(len(seqs)))
+
+
+def test_counts_zero_validation_fraction() -> None:
+    # The experiment pipeline uses 50/50 train/test with no validation split.
+    assert splits._counts(4, (0.5, 0.0, 0.5)) == (2, 0, 2)
+    assert splits._counts(10, (0.5, 0.0, 0.5)) == (5, 0, 5)
+    # Largest-remainder tie broken deterministically (train first).
+    assert splits._counts(5, (0.5, 0.0, 0.5)) == (3, 0, 2)
+    # Positive validation fractions retain the historical behaviour.
+    assert splits._counts(12, (0.7, 0.15, 0.15)) == (8, 2, 2)
+    for n in range(1, 40):
+        train, val, test = splits._counts(n, (0.5, 0.0, 0.5))
+        assert val == 0
+        assert train + test == n
+        assert train >= 0 and test >= 0
+
+
+def test_split_zero_validation_fraction_uses_train_and_test_only() -> None:
+    df, _ = _fixture_df()
+    labels = splits.make_split(
+        df, "random", seed=4, train_frac=0.5, val_frac=0.0, test_frac=0.5
+    )
+    summary = splits.split_summary(labels)
+    assert summary["val"] == 0
+    assert summary["train"] >= 1 and summary["test"] >= 1
+    assert set(labels) == {"train", "test"}
+
+    df, cluster_ids = _fixture_df()
+    df = df.copy()
+    df["precomputed_cluster"] = cluster_ids
+    labels = splits.make_split(
+        df,
+        "identity",
+        seed=4,
+        cluster_col="precomputed_cluster",
+        train_frac=0.5,
+        val_frac=0.0,
+        test_frac=0.5,
+    )
+    assert splits.split_summary(labels)["val"] == 0
+    frame = pd.DataFrame({"cluster": cluster_ids, "split": labels.to_numpy()})
+    assert frame.groupby("cluster")["split"].nunique().eq(1).all()
+    assert frame.groupby("split")["cluster"].nunique().ge(1).all()

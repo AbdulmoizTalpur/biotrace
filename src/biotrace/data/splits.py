@@ -14,6 +14,15 @@ Supported schemes
 All schemes return a pandas Series of ``train``/``val``/``test`` labels with the
 same index as the input frame.  Assignment is deterministic for a given
 ``(scheme, seed, kwargs)``.
+
+Fraction handling
+-----------------
+``val_frac=0.0`` allocates exactly zero groups to validation; the remaining
+groups are divided between train and test with deterministic largest-remainder
+rounding (``train + test == n``).  This is the mode used by the experiment
+pipeline's complementary 50/50 folds, so no forced validation group is merged
+back into test.  Positive validation fractions keep the historical
+non-empty-where-possible behaviour.
 """
 
 from __future__ import annotations
@@ -46,8 +55,33 @@ def _fractions(kw: Mapping[str, Any]) -> tuple[float, float, float]:
     return train, val, test
 
 
+def _largest_remainder(n: int, parts: tuple[float, ...]) -> list[int]:
+    """Allocate *n* whole items across ``parts`` (fractions summing to ~1).
+
+    Uses the largest-remainder (Hamilton) method: floor every quota, then give
+    the remaining items to the largest fractional remainders.  Ties are broken
+    by position (earlier parts win), so the result is deterministic.
+    """
+    quotas = [float(part) * n for part in parts]
+    counts = [int(np.floor(q)) for q in quotas]
+    remaining = n - sum(counts)
+    order = sorted(
+        range(len(parts)),
+        key=lambda idx: (-(quotas[idx] - counts[idx]), idx),
+    )
+    for idx in order[:remaining]:
+        counts[idx] += 1
+    return counts
+
+
 def _counts(n: int, fracs: tuple[float, float, float]) -> tuple[int, int, int]:
-    """Split *n* items into (train, val, test), keeping each non-empty if possible."""
+    """Split *n* items into (train, val, test).
+
+    ``val_frac == 0`` yields exactly zero validation items and allocates all
+    ``n`` items between train and test with deterministic largest-remainder
+    rounding.  With a positive validation fraction the historical behaviour is
+    preserved: each split is kept non-empty where possible.
+    """
     if n <= 0:
         return 0, 0, 0
     if n == 1:
@@ -57,6 +91,10 @@ def _counts(n: int, fracs: tuple[float, float, float]) -> tuple[int, int, int]:
         n_train = max(1, int(round(n * fracs[0])))
         n_train = min(n_train, n - 1)
         return n_train, 0, n - n_train
+
+    if fracs[1] == 0.0:
+        n_train, n_test = _largest_remainder(n, (fracs[0], fracs[2]))
+        return n_train, 0, n_test
 
     n_test = int(round(n * fracs[2]))
     n_val = int(round(n * fracs[1]))

@@ -97,6 +97,22 @@ def _safe_name(value: str) -> str:
     return text or "item"
 
 
+def _resolve_model_revision(model_id: str, model: Any) -> str | None:
+    """Return the HF commit hash from config or the local hub refs file."""
+    config = getattr(model, "config", None)
+    for attribute in ("_commit_hash", "commit_hash"):
+        value = getattr(config, attribute, None)
+        if isinstance(value, str) and value:
+            return value
+    cache = Path(os.environ.get("HF_HUB_CACHE", Path.home() / ".cache" / "huggingface" / "hub"))
+    ref = cache / ("models--" + model_id.replace("/", "--")) / "refs" / "main"
+    try:
+        value = ref.read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    return value or None
+
+
 def _git_sha() -> tuple[str | None, str]:
     """Return ``(sha, note)``; the checkout may be a plain directory."""
     import subprocess
@@ -543,7 +559,7 @@ def main(argv: list[str] | None = None) -> int:
     # the long loop starts.  The loader memoises it for every batch.
     try:
         _tokenizer, model = embed._load_model(model_id, local_files_only=False)
-        revision = getattr(getattr(model, "config", None), "_commit_hash", None)
+        revision = _resolve_model_revision(model_id, model)
     except Exception as exc:
         LOGGER.error("cannot load model %s: %s", model_id, exc)
         return 2

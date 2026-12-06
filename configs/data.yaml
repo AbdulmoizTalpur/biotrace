@@ -74,10 +74,11 @@ splits:
   identity:
     thresholds: [0.3, 0.5, 0.7]
     default_threshold: 0.5
-    method: "single-linkage; exact positional (ungapped) identity for equal-length sequences; approximate k-mer identity Dice**(1/k) for unequal lengths"
+    method: "single-linkage; exact positional (ungapped) identity for equal-length sequences; exact normalised difflib.SequenceMatcher ratio for unequal lengths up to exact_max_seqs"
     backend: "pure Python/NumPy fallback (MMseqs2 not installed; Windows support uncertain)"
     complexity: "O(n^2) pair comparisons; intended for <=5000 sequences"
-    limits: "equal-length comparisons are exact and vectorised; cross-length comparisons use a documented k-mer estimate, not gapped alignment"
+    exact_max_seqs: 2000
+    limits: "exact cross-length comparisons for <=2000 input sequences (covers the ~30 assay representatives); the k-mer Dice**(1/k) estimate is an explicitly approximate fallback used only above that cap because the 3-mer universe saturates (<=8000 tokens) and grossly over-estimates identity for long proteins"
     caveat: "variants of one ProteinGym assay are near-identical and collapse to one cluster; pool sequences across assays for an identity split"
   family:
     group_column: family_label
@@ -91,7 +92,9 @@ homology:
   mmseqs2_available: false
   fallback_module: src/biotrace/data/homology.py
   exact_identity_equal_length: true
-  unequal_length_method: "clustering uses k-mer Dice**(1/k) estimate; pairwise_identity() uses difflib.SequenceMatcher"
+  exact_identity_unequal_length: true
+  exact_max_seqs: 2000
+  unequal_length_method: "clustering uses the exact normalised difflib.SequenceMatcher ratio for <=exact_max_seqs inputs; only larger inputs use the approximate k-mer Dice**(1/k) fallback"
 
 integrity:
   required_columns: [sequence, score]

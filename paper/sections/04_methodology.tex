@@ -1,0 +1,199 @@
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Data freeze and provenance}
+\label{sec:data}
+
+The primary benchmark is the ProteinGym v1.3 substitution release
+\cite{Notin2023}. The committed freeze is a \emph{prefix sample}: it keeps the
+first 2{,}000 rows of each selected assay in upstream release order, for
+\NumAssays assays, giving \NumVariants variant rows out of approximately
+\SrcVariants{} in the release. Assays were selected to balance taxa (human,
+prokaryote, eukaryote, virus) and coarse functional labels
+(\texttt{OrganismalFitness}, \texttt{Stability}, \texttt{Activity},
+\texttt{Binding}). The selection is deterministic but the per-assay sample is a
+prefix, not a random sample; assay-level conclusions therefore describe the
+sampled prefix and not all variants of the upstream assay. We do not describe
+the freeze as ``full ProteinGym'' anywhere.
+
+FLIP is used only as a secondary check on split semantics, with 2{,}000 rows
+per task for GB1, AAV and Meltome and the authors' native split labels
+preserved \cite{Dallago2021}. Meltome uses the authors' cluster-based split, not
+a random split.
+
+Provenance is recorded in \artifact{data/manifest.json}. The dataset
+fingerprint is a SHA-256 over path-sorted \texttt{path:sha256} records of every
+committed file; downstream results must cite it. The frozen fingerprint for
+this study is
+\begin{quote}\ttfamily\small
+\Fingerprint
+\end{quote}
+and it changes if any data file changes. Counts, per-file hashes, byte sizes
+and retrieval dates live in the manifest rather than in this paper, so the paper
+cannot drift from the freeze.
+
+Two parsing facts bound the analysis. Multi-site mutants keep the full mutant
+string, but the parsed position, mutant residue and wild-type residue describe
+the \emph{leftmost} substitution only; we do not treat the parsed columns as a
+complete representation of multi-site variants. Scores are the upstream
+\texttt{DMS\_score} values, neither rescaled nor z-scored by BioTrace.
+
+\subsection{Splits}
+\label{sec:splits}
+
+Three split families are used.
+\begin{itemize}
+  \item \textbf{Random:} a seeded row-level permutation with 70/15/15
+        train/validation/test fractions. This reproduces the optimistic
+        protocol that H1 and H2 test.
+  \item \textbf{Identity:} single-linkage clustering at an identity ceiling of
+        30\%, 50\% or 70\%, with clusters assigned whole to one side so that no
+        pair across the split exceeds the ceiling. Equal-length pairs use exact
+        ungapped positional identity, computed vectorised. Unequal-length pairs
+        use a documented $k$-mer estimate (Dice coefficient raised to the power
+        $1/k$); this is an estimate, not a gapped alignment.
+  \item \textbf{Family:} whole functional families, or whole FLIP task names,
+        are held out. This tests generalisation to a group rather than to a
+        sequence.
+\end{itemize}
+
+MMseqs2 is not available in the target environment, so identity clustering uses
+a pure-Python fallback rather than a gapped search. This is a deliberate,
+documented substitution, and it has consequences we state rather than hide: the
+fallback is quadratic in the number of sequences and is intended for at most a
+few thousand sequences; the cross-length comparison is approximate; and a
+single-linkage rule can chain sequences through intermediates. For a single
+ProteinGym assay, the variants are near-identical, so an identity split applied
+within one assay collapses the assay into one cluster. Identity splits are
+therefore applied to pooled sequences across assays, and the assay-level
+identity analysis is a cross-assay held-out-set design, not a within-assay
+partition.
+
+\subsection{Embeddings}
+\label{sec:embeddings}
+
+Embeddings come from ESM-2 checkpoints loaded through Hugging Face
+Transformers, not \texttt{fair-esm}. The choice is an engineering decision
+driven by Python 3.12 and Windows wheel reliability, not a claim of greater
+scientific accuracy; both routes expose the same weights.
+\begin{itemize}
+  \item \textbf{Workhorse:} \texttt{facebook/esm2\_t6\_8M\_UR50D}, six
+        transformer layers, 320-dimensional hidden size. All calibration and
+        primary extraction use this checkpoint.
+  \item \textbf{Scaling subset:} \texttt{facebook/esm2\_t12\_35M\_UR50D},
+        twelve layers, 480-dimensional hidden size, restricted to a small
+        assay subset for the exploratory model-size comparison.
+  \item \textbf{Excluded:} 650M-parameter and larger checkpoints are out of
+        the CPU budget and are not run.
+\end{itemize}
+
+The representation is the final hidden state with mean pooling over residue
+tokens, with beginning/end-of-sequence and padding tokens masked out. Sequences
+longer than 1{,}024 tokens including specials are truncated, the number
+truncated is logged, and rows are never dropped. Embedding caches are keyed by a
+SHA-256 over the model id, layer, pooling, dataset fingerprint, row count and the
+ordered hash of every sequence; cache writes are atomic and a killed extraction
+resumes without recomputation. Dtype is float32 throughout.
+
+\subsection{Probes and baselines}
+\label{sec:probes}
+
+The default probe is standardised ridge regression with L2 strength $1.0$, with
+the scaler fitted on training rows only. An MLP probe exists as a configuration
+option but is not the primary estimator. Five training seeds (0--4) are run for
+every setting and all five are reported; we never report only the best seed.
+
+Six baselines bound the value of the learned representation. Three use raw
+sequence: per-position one-hot with ridge, full 3-mer counts with histogram
+gradient boosting, and a sliding-window summary of the canonical BLOSUM62
+matrix with ridge. Three use the frozen embeddings: ridge, histogram gradient
+boosting, and $k$-nearest neighbours. BLOSUM62 values are the published matrix,
+not invented substitution scores. The sequence baselines are lower-bound
+references; the embedding baselines isolate the representation from the
+estimator.
+
+\subsection{Attribution: closed-form influence on a convex probe}
+\label{sec:attribution}
+
+Attribution is computed on the probe, not on the language model. Let
+$\phi(x)\in\mathbb{R}^{d}$ be the frozen embedding of sequence $x$, let
+$X\in\mathbb{R}^{n\times d}$ stack the training embeddings, and let
+$y\in\mathbb{R}^{n}$ be the training scores. The ridge probe solves
+\begin{equation}
+  \hat{\theta} \;=\; \arg\min_{\theta}\;
+  \tfrac{1}{2}\lVert y - X\theta\rVert_2^2 + \tfrac{\lambda}{2}\lVert\theta\rVert_2^2
+  \;=\; (X^{\top}X + \lambda I)^{-1} X^{\top} y .
+\end{equation}
+For a test point $z$ with squared loss $\ell(z,\hat\theta)$, the influence of
+training point $i$ is approximated by the closed-form expression
+\begin{equation}
+  \mathcal{I}_i(z) \;=\; -\,\nabla_\theta \ell(z,\hat\theta)^{\top}
+  (X^{\top}X + \lambda I)^{-1} \nabla_\theta \ell(z_i,\hat\theta),
+\end{equation}
+which for the squared loss reduces to a product of the test residual, the
+training residual and the leverage term
+$\phi(z)^{\top}(X^{\top}X+\lambda I)^{-1}\phi(x_i)$. For a fixed test point the
+sign is carried by the residuals, so training points whose removal would most
+increase the test loss receive positive influence. Per-training-point scores
+are aggregated over test points by mean, sum or max (mean is the default) and
+optionally normalised by the largest aggregated value.
+
+This construction is exact for the convex problem it is defined on, and it is
+\emph{not} an estimate of ESM-2's pretraining-corpus influence. It is
+first-order, it ignores feature learning (the embeddings are frozen), it
+inherits the fragility of influence under any non-convexity in the probe
+pipeline, and it attributes to the downstream probe. We call it a biased proxy
+throughout. Its scientific role is to rank training points and assays
+consistently, not to license causal statements about pretraining.
+
+\subsection{Attribution-guided selection}
+\label{sec:selection}
+
+For H6, training rows are ranked by aggregated influence and a fixed budget is
+selected under one of four strategies: top, bottom, random (seeded), or
+\texttt{diverse\_top}, which trades score against embedding-space diversity with
+a tunable weight. The random strategy is the control, and the comparison is
+paired by assay and seed so that budget and split are held constant. The
+selection budget is a design parameter reported with the results; it is never
+tuned to favour the attribution arm.
+
+\subsection{Provenance-conditioned conformal calibration}
+\label{sec:conformal}
+
+Uncertainty is reported two ways. Ensemble dispersion is the spread of probe
+predictions across the five seeds. Conformal intervals use split conformal
+prediction at a nominal 90\% level ($\alpha = 0.1$), with the calibration set
+stratified by provenance label (identity stratum or family). Strata smaller than
+10 rows fall back to the global calibration set, and the fallback is logged.
+Coverage computed on the same rows used for calibration is in-sample and
+optimistic; marginal coverage is not guaranteed within a stratum unless
+calibration is performed in that stratum. H7 asks precisely whether
+stratification improves the stratum-level coverage--width trade-off relative to
+a single global calibration set, following the identity-stratified conformal
+precedent of CPEC \cite{CPEC2024}.
+
+\subsection{Statistics and pre-registration}
+\label{sec:stats}
+
+The primary metric is per-assay Spearman $\rho$. The aggregate is the mean
+$\rho$ across assays with a bootstrap 95\% confidence interval over assays
+(10{,}000 resamples, seed 0). Paired comparisons across assays use the two-sided
+Wilcoxon signed-rank test at $\alpha = 0.05$, with Cliff's $\delta$ as the effect
+size. Trends across identity thresholds use Page's test. All thresholds, tests
+and the five-seed policy were frozen in DEC-0005 and DEC-0010 before execution.
+Any analysis added after seeing results is labelled exploratory and excluded
+from the confirmatory claims.
+
+\subsection{Validity gate}
+\label{sec:gate}
+
+Before the attribution hypotheses are tested, a synthetic gate must pass
+(DEC-0011). It checks three things on data with a known answer: (i) that
+probe-level influence ranks training points consistently with leave-one-out
+retraining, with a minimum Spearman correlation of 0.90; (ii) that the top-$k$
+influence set overlaps the top-$k$ leave-one-out set at a rate of at least 0.60;
+and (iii) that rankings are stable across seeds with a minimum stability of
+0.50. These thresholds were fixed before the gate was run. The gate uses
+synthetic data only. Passing it establishes internal consistency of the
+estimator; it does not establish equivalence to corpus influence, and failing it
+demotes the attribution contribution to a negative result.

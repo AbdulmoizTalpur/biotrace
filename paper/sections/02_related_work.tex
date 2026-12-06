@@ -1,0 +1,114 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Protein language models and fitness benchmarks}
+
+Self-supervised protein language models established that scaling unlabelled
+sequence data yields representations useful for structure and function
+\cite{Rives2021,Elnaggar2022,Lin2023}. Two evaluation paradigms followed.
+Zero-shot scoring uses the model's likelihood of a mutant relative to the wild
+type \cite{Meier2021}; supervised scoring trains a probe on assay labels
+\cite{Rao2019,Dallago2021}. ProteinGym consolidated both into a large
+collection of DMS assays and became the de facto arena for comparing methods
+\cite{Notin2022,Notin2023}. We use ProteinGym substitutions as the primary
+benchmark and FLIP tasks as a secondary check on split semantics
+\cite{Dallago2021}, citing the NeurIPS version of the ProteinGym title
+\cite{Notin2023}. This literature optimises and reports benchmark scores; it
+does not, as a rule, report how much of a score survives a homology-controlled
+split, which is the question we put first.
+
+\subsection{Homology leakage and memorisation}
+
+Leakage between train and test is the best-documented threat to reported
+performance. Bernett et al.\ show that random-split overlap can fully explain
+reported protein--protein interaction accuracy, and that performance becomes
+random once similarity is minimised \cite{Bernett2024}. Kabir et al.\ lower the
+maximum identity between train and test at SCOP Superfamily level and observe a
+mean AUROC drop of 7.6\% across eight PLMs, with the decline most pronounced
+below 40\% identity \cite{Kabir2024}. Hermann et al.\ isolate the pretraining
+channel by retraining and estimate an average 11.1\% distortion of measured
+performance \cite{Hermann2024}. Kapoor and Narayanan place these failures in a
+general taxonomy of leakage-driven irreproducibility \cite{Kapoor2023}, and a
+family of tools now exists for similarity-aware splitting: DataSAIL
+\cite{DataSAIL2025}, GraphPart \cite{GraphPart2023}, SpanSeq \cite{SpanSeq2024};
+leakage has also been catalogued specifically for protein interaction
+benchmarks \cite{LeakPPI2024} and for retrieval-augmented protein--text
+benchmarks \cite{RAPM2025}. Claims that a generative model generalises beyond
+natural proteins rest on BLAST non-matches, that is, on the absence of
+detectable homology rather than on demonstrated novelty
+\cite{Verkuil2022} --- a reminder that ``no hit'' is not ``no relation''.
+BioTrace does not propose another splitter. It uses
+identity and family splits as controlled perturbations and asks whether a
+per-assay statistic computed \emph{before} the split can predict the size of
+the resulting drop.
+
+\subsection{Data attribution and influence}
+
+Influence functions approximate the effect of removing or up-weighting a
+training point using the inverse Hessian of the loss \cite{Koh2017}. The
+approximation is first-order and degrades under non-convexity, which is why
+alternatives exist: TracIn integrates gradient--dot products along checkpoints
+\cite{Pruthi2020}, datamodels regress predictions on training-set membership
+across many retrainings \cite{Ilyas2022}, and training-dynamics statistics such
+as confidence and variability serve as cheap proxies \cite{Swayamdipta2020}.
+For proteins, the closest prior art is Gordon et al., who use influence
+functions on ESM-2 to fine-tune on low-likelihood regions and report improved
+fitness prediction \cite{Gordon2025}. Their method uses the PLM itself and aims
+at performance; it does not predict benchmark-level behaviour, attach
+calibrated uncertainty, or evaluate under homolog-controlled splits. A second
+line applies influence-guided coreset pruning to pretraining of biological
+foundation models \cite{PruningBioFM2025}, which means that ``use attribution
+to pick data'' is not novel by itself. BioTrace differs on the dependent
+variable: it treats attribution as an audit statistic whose target is the
+\emph{leakage-induced change in benchmark score}, not the score.
+
+\subsection{Uncertainty and conformal calibration}
+
+Benchmark reporting rarely includes uncertainty. Kermut provides Gaussian
+process posterior variance for variant-effect prediction and notes that
+uncertainty metrics are seldom reported \cite{Kermut2024}. Conformal prediction
+offers distribution-free coverage under exchangeability, and CPEC already
+applies it to enzyme function annotation with false-discovery-rate control
+across sequence-identity strata \cite{CPEC2024}. That stratification is the
+direct ancestor of our provenance-conditioned calibration: if identity strata
+are not exchangeable with each other, a single global calibration set cannot
+guarantee coverage within a stratum. BioTrace tests whether stratifying the
+calibration set by provenance restores closer-to-nominal coverage on
+low-identity assays, and reports interval width as well as coverage so that a
+trivially wide interval cannot masquerade as a calibrated one.
+
+\subsection{Positioning}
+
+Table~\ref{tab:positioning} summarises the distinction from the four nearest
+works. The axes are the ones on which a reviewer would otherwise suspect
+overlap: whether attribution is computed on the PLM or on a downstream probe,
+whether the target is performance or leakage, whether homology-controlled
+splits are used, and whether uncertainty is calibrated under shift.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Positioning against the nearest prior work. ``Probe attr.'' means
+attribution is computed on a convex probe over frozen embeddings rather than on
+the language model itself. Entries describe published scope, not results of this
+study.}
+\label{tab:positioning}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Work & Attributee & Target & Homology splits & Calibrated UQ \\
+\midrule
+\cite{Gordon2025}        & PLM (influence) & performance      & no  & no \\
+\cite{PruningBioFM2025}  & PLM (influence) & pretraining data & no  & no \\
+\cite{Hermann2024}       & retraining      & leakage estimate & partial & no \\
+\cite{CPEC2024}          & n/a             & FDR control      & yes & yes \\
+\textbf{BioTrace}        & probe attr.     & leakage + selection & yes & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two clarifications prevent misreading. First, ``probe attr.'' is a deliberate
+downgrade: we give up the ability to speak about the PLM's own training data in
+exchange for a quantity we can compute exactly and audit. Second, the
+conformal component is a validity test, not a new conformal algorithm; the
+contribution is the provenance-conditioned stratification and the empirical
+question of whether it helps under homology shift.

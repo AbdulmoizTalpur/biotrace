@@ -1,0 +1,152 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What the study found}
+
+The design separated three questions that are often conflated, and the answers
+came out differently. The descriptive question --- does performance survive an
+honest split --- is answered affirmatively only for some representations:
+BLOSUM62-window and ESM-2 $k$NN lose performance under identity control, while
+the registered primary model does not show a detectable loss and ESM-2 ridge
+gains. The predictive question --- does influence concentration anticipate the
+loss --- is answered no ($\rho = 0.253$, $p = 0.177$). The interventional
+question --- does the same statistic improve a fixed-budget training subset ---
+is also answered no ($p = 0.124$, $\delta = 0.027$). The calibration question
+is answered no as registered: stratification repairs one stratum and inflates
+interval width by more than an order of magnitude (mean 3{,}434 versus 103).
+
+This is a coherent negative result rather than a collection of unrelated nulls.
+The attribution statistic was supposed to be the bridge between the descriptive
+and interventional questions; it failed to predict the descriptive delta, and
+the intervention built on it failed with an effect size near zero. The
+descriptive signal that does exist is representation-specific, which means the
+leakage phenomenon is real but not captured by the quantity the paper
+pre-registered as its predictor.
+
+\subsection{Why the primary model may have had no room to move}
+
+The primary model's random-split $\rho$ is 0.021. A model that barely fits the
+assay at random split has little performance to lose when the split is made
+harder, and assay-level deltas estimated from such a model are dominated by
+noise. This is visible in the H1 result: the point estimate of the drop (0.036)
+is comparable to BLOSUM62-window's (0.031), but the primary test does not
+separate it from zero ($p = 0.284$), while the better-fitting secondary model
+does ($p = 0.0179$).
+
+The likely causes are capacity and data caps, not a property of the split. The
+classical models were trained on at most 3{,}000 rows and evaluated on at most
+200 rows per assay, and the 3-mer HistGradientBoosting is a weak learner on
+this representation. A stronger primary model would have produced a more
+sensitive test. That observation cannot rescue the pre-registered analysis: the
+primary model was frozen before execution, and switching it after seeing the
+result would invalidate the registration. It does mean the null should be read
+as "this protocol did not detect a drop", not as "no drop exists".
+
+\subsection{The model-dependence is the substantive finding}
+
+The secondary pattern is strong and consistent across two independent
+representations. ESM-2 $k$NN drops from 0.349 to 0.013 under identity control
+and from 0.349 to 0.002 on the held-out functional group, both at
+$p = 1.86\times10^{-9}$. BLOSUM62-window drops from 0.076 to 0.045 and from
+0.076 to 0.043, passing both rules. ESM-2 ridge moves the other way: 0.082
+under identity control versus 0.014 at random, and 0.121 on held-out groups
+versus 0.014 at random.
+
+A plausible mechanism, offered as a hypothesis rather than a tested claim, is
+locality. A $k$NN predictor depends on near neighbours in embedding space; an
+identity-controlled split removes those neighbours by construction, so its
+performance collapses. A ridge probe with 320-dimensional inputs and thousands
+of training rows can fit a smoother global function that transfers across
+assays, and may even benefit when the held-out set is structurally different
+because the assay-level intercept structure changes. The reversal is therefore
+not necessarily evidence of leakage in the opposite direction; it may reflect
+what each estimator uses. Distinguishing these explanations would require
+per-assay analyses that this study did not run.
+
+The practical implication is that "PLMs leak" is too coarse. The leakage
+signature depends on the readout. An audit that fixes a single probe family can
+report either a large drop or a reversal on the same embeddings and the same
+splits.
+
+\subsection{Why H5 may have failed for a reason beyond the proxy}
+
+H5 correlated influence concentration with the leakage delta computed for
+\texttt{embed\_ridge} --- the model whose identity-split performance is
+\emph{higher} than its random-split performance. The target of the correlation
+was therefore a delta with the opposite sign from the phenomenon H5 was written
+to predict. A statistic that correctly identifies near-homolog concentration
+cannot be expected to correlate positively with a quantity that moves the wrong
+way for unrelated reasons. The null is real as executed, but it is a joint test
+of the proxy and of the chosen target model, and the target choice is the more
+immediate explanation.
+
+This is a design lesson, not a post-hoc excuse. The registration should have
+fixed the delta's source model to the primary model or to the model with a
+detectable H1 effect. It did not, and the executed record is what it is. A
+follow-up could repeat H5 against the $k$NN or BLOSUM62 deltas, but that
+analysis would be exploratory and is not reported here.
+
+\subsection{Conformal calibration: a repair with a pathological price}
+
+The in-distribution marginal coverage looks adequate for both procedures
+(0.904 global, 0.911 stratified), but the marginal number hides a severe
+stratum failure: the global interval covers 0.43 of Eukaryote rows. Under
+identity shift, global coverage falls to 0.539 and stratified coverage to 0.648,
+both far below nominal. Stratification repairs Eukaryote (0.041 to 0.860) only
+by using a calibration quantile of 12{,}824.7 instead of the global 51.7,
+producing a mean width of 25{,}649 on that stratum. Coverage improves; the
+interval becomes uninformative.
+
+H7 required closer coverage on four of five strata \emph{and} a favourable
+width test. The study gets one stratum and a significant width increase in the
+wrong direction. Reporting the coverage gain without the width would be a
+textbook example of optimizing the metric that flatters the method. The
+conclusion is that provenance stratification is the right diagnosis ---
+marginal coverage is not conditional coverage --- but not a usable remedy at
+this calibration size and heterogeneity.
+
+\subsection{Relation to prior work}
+
+The broader literature predicts that homology control lowers reported
+performance: Bernett et al.\ show overlap can fully explain interaction
+accuracy \cite{Bernett2024}, Kabir et al.\ report a mean AUROC drop of 7.6\%
+across eight PLMs \cite{Kabir2024}, and Hermann et al.\ estimate an average
+11.1\% distortion from pretraining leakage \cite{Hermann2024}. Our secondary
+results are consistent with that direction; our primary null is not a
+refutation, because the primary model had almost no random-split performance to
+lose. What this study adds is the observation that the size and even the sign of
+the measured leakage depends on the readout, holding data and splits fixed.
+
+Relative to Gordon et al.\ \cite{Gordon2025}, the difference is now empirical as
+well as positional. Their influence computation is on the PLM and targets
+fitness prediction; ours is on a probe and targets split sensitivity. The probe
+version did not predict the delta, which is direct evidence that the two
+quantities are not interchangeable. That negative transfer result is useful for
+anyone tempted to treat probe influence as a cheap substitute for model-level
+influence. The selection experiment likewise does not support the
+attribution-guided pruning story at this budget, despite that idea having
+support elsewhere \cite{PruningBioFM2025}.
+
+\subsection{What would change the conclusion}
+
+Three findings would materially change the picture. A primary model with
+non-trivial random-split performance would give H1 a fair test. Re-running H5
+against a delta from a model that actually drops under identity control would
+separate proxy failure from target failure. A calibration design with enough
+per-stratum rows to avoid the Eukaryote quantile blow-up would test whether
+stratification can be both valid and narrow. None of these was executed, and
+none is claimed. The present conclusion is conditional on the executed protocol
+and is stated at that scope.
+
+\subsection{Threats to validity}
+
+The prefix sample is not random with respect to upstream row order, so
+assay-level estimates may not transfer to the full release. The identity
+backend is a pure-Python fallback, exact for equal-length pairs and approximate
+across lengths. The 0.5 and 0.7 ceilings coincide, so the registered gradient is
+degenerate. The five seeds are not five independent cluster configurations for
+identity and family splits. The runs were executed with \texttt{git\_dirty=true},
+so the recorded SHA does not by itself reproduce the tree. And the gate that
+licenses the attribution runs is synthetic. Section~\ref{sec:limitations}
+states each of these as a limitation rather than leaving them for the reader to
+infer.

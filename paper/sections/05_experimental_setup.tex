@@ -1,0 +1,118 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Hardware and runtime envelope}
+\label{sec:hardware}
+
+All experiments run on a single CPU-only machine: Windows 11, AMD Ryzen 7
+8840U with 16 logical cores, 32~GB RAM. There is no GPU, no cloud compute and no
+purchase budget. The compute policy is part of the design, not an
+afterthought: the smallest ESM-2 checkpoint is the workhorse, the mid-size
+checkpoint is restricted to a small subset, and 650M-parameter models are
+excluded by policy.
+
+Two gates protect the envelope. An embedding calibration run measures
+sequences per second on a synthetic length distribution and projects the
+wall-clock for the full \NumVariants{} sequences; the projected time for the
+primary extraction must stay within a four-hour budget or the design is revised
+in a new decision entry. If the projected wall-clock for the primary sweep
+exceeds eight hours, the assay count is reduced. The calibration result itself
+is a runtime measurement, not a biological result, and is reported separately
+from the scientific tables.
+
+\subsection{Software}
+\label{sec:software}
+
+The verified interpreter is Python 3.12.10 in a project virtual environment.
+Pinned versions are: numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, scikit-learn
+1.9.1, matplotlib 3.11.2, PyYAML 6.0.4, biopython 1.88, datasets 5.2.0,
+transformers 5.26.0 and torch 2.15.0+cpu. The CPU torch wheel is installed
+before the editable package so pip cannot resolve a CUDA wheel. The dashboard
+used for inspection adds no dependency and uses only the standard library.
+
+\subsection{Configurations}
+
+Table~\ref{tab:configs} lists the settings that are frozen in
+\artifact{configs/*.yaml}. These are design constants, not results.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Frozen configuration constants (from \artifact{configs/embed.yaml},
+\artifact{configs/probe.yaml}, \artifact{configs/attribution.yaml}). Values are
+copied from the configuration files, not measured.}
+\label{tab:configs}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Stage & Setting & Value \\
+\midrule
+Embedding & model (workhorse) & \texttt{facebook/esm2\_t6\_8M\_UR50D} \\
+          & model (subset)    & \texttt{facebook/esm2\_t12\_35M\_UR50D} \\
+          & layer / pooling   & final hidden state / mean over residues \\
+          & batch / dtype     & 8 / float32, CPU \\
+          & max tokens        & 1{,}024 incl.\ specials (truncate, never drop) \\
+Probe     & estimator         & ridge, $\alpha = 1.0$, standardised \\
+          & seeds             & 0, 1, 2, 3, 4 \\
+Statistics& bootstrap         & 10{,}000 resamples, seed 0, 95\% CI \\
+          & paired test       & Wilcoxon signed-rank, $\alpha = 0.05$, Cliff's $\delta$ \\
+Attribution & method          & closed-form influence, $\lambda_{\text{reg}} = 0.01$ \\
+          & aggregation       & mean over test points, normalised \\
+          & $k$NN baseline    & $k = 5$, Euclidean \\
+Selection & strategies        & top, bottom, random, diverse-top \\
+Conformal & level             & $\alpha = 0.1$ (nominal 90\%) \\
+          & minimum stratum   & 10 rows, else global fallback \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data and split constants}
+
+The primary freeze contains \NumAssays{} assays and \NumVariants{} variants;
+the upstream release contains \SrcAssays{} substitution assays and roughly
+\SrcVariants{} variants. Split fractions are 70/15/15 for the random scheme.
+Identity ceilings are 30\%, 50\% and 70\%, with 50\% as the default for H1 and
+H5. FLIP contributes 2{,}000 rows per task. These integers are traceable to
+\artifact{data/manifest.json} and \artifact{configs/data.yaml}; none of them is
+an observed performance metric.
+
+\subsection{Evidence rules}
+
+A number is citable only if it has a run identifier \runid{RUN-NNNN} and a
+chain to a configuration hash, a code state, the dataset fingerprint and a raw
+output file under \artifact{results/runs/} or \artifact{results/tables/}. This
+is enforced by the project's state checker. Two run records that exist in the
+repository are explicitly synthetic:
+\artifact{results/runs/probe_smoke.json} and
+\artifact{results/runs/exp0000_validity.json}. They validate code paths and
+statistical plumbing. They are not biological evidence and are not cited as
+model performance on ProteinGym or FLIP anywhere in this paper.
+
+Run records must also be labelled: synthetic records carry a
+\texttt{SYNTHETIC} label; records without a dataset fingerprint have unknown
+data provenance and are treated as plumbing evidence only. The scientific
+results in Section~\ref{sec:results} come from \runid{RUN-0006}--\runid{RUN-0010},
+each of which carries a configuration hash, the frozen dataset fingerprint and
+an explicit \texttt{git\_dirty} disclosure. The earlier
+\runid{RUN-0001}--\runid{RUN-0005} records are superseded and are not used.
+
+\subsection{Analysis pipeline}
+
+The order of operations is fixed. First, the data freeze is verified against
+the manifest fingerprint. Second, the embedding throughput gate runs and its
+projection is checked against the budget. Third, embeddings are extracted to a
+content-addressed cache. Fourth, probes and baselines are fitted per assay for
+all five seeds. Fifth, the synthetic validity gate is run; only if it passes are
+influence scores computed on the real embeddings. Sixth, leakage, selection and
+conformal analyses run on the pre-registered splits. Each stage writes a
+machine-readable record, and no stage silently substitutes example values when
+its inputs are missing.
+
+\subsection{Reproducibility commands}
+
+The freeze is verified with a one-line import of the manifest module; file
+hashes and byte sizes are checked by iterating the manifest's file list. The
+offline test suite and the research-state validator run from the repository
+root. Re-extraction is resumable: a killed process is restarted with the same
+command and reuses valid shards. Exact commands, expected fingerprint and the
+provenance chain are documented in \artifact{docs/REPRODUCIBILITY.md}; the
+manuscript does not restate shell commands that could drift from that file.

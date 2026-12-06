@@ -1,0 +1,430 @@
+\section{Results}
+\label{sec:results}
+
+\paragraph{Status.}
+Five scientific runs have executed and are reported here: \runid{RUN-0006}
+(classical baselines), \runid{RUN-0007} (statistics), \runid{RUN-0008}
+(embedding probes), \runid{RUN-0009} (attribution and selection) and
+\runid{RUN-0010} (conformal). They supersede \runid{RUN-0001}--\runid{RUN-0005},
+whose identity and family conditions were invalidated by the clustering defect
+documented in DEC-0014; the superseded records are never cited as evidence. All
+five runs exited 0 and share the frozen fingerprint
+\artifact{a306061d...aab95}; all were executed at git SHA
+\artifact{c25e849} with \texttt{git\_dirty=true}, which means the recorded SHA
+alone does not reproduce the tree, and the executed configuration dictionaries
+embedded in each JSON are authoritative over \artifact{configs/*.yaml}.
+
+The headline is negative. Under the frozen decision rules, none of the
+pre-registered hypotheses H1, H2, H3a, H5, H6 or H7 is accepted for the
+pre-registered primary model (\texttt{kmer\_gbm}); H4's dispersion component is
+not testable with the chosen deterministic baseline. Two secondary sequence
+representations do show the expected leakage direction, and one of them does so
+with a large effect. We report the nulls as nulls and the secondary results as
+secondary, with no re-selection of the primary model.
+
+\subsection{Evidence base and run map}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Scientific runs reported in this section. Every number in
+Tables~\ref{tab:h1}--\ref{tab:conformal} is generated from the CSV artefacts
+under \artifact{results/tables/}, which are in turn generated from these JSON
+records; hashes and provenance rows are in
+\artifact{results/tables/provenance.csv} and
+\artifact{results/tables/table_run_status.csv}.}
+\label{tab:runs}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Run & Stage & Content & Scale \\
+\midrule
+\runid{RUN-0006} & classical baselines & 3 models $\times$ 5 splits $\times$ 5 seeds & 135 fits, 60{,}000 rows \\
+\runid{RUN-0007} & statistics        & H1--H4 tests, bootstrap, Page trend & 28--30 assays \\
+\runid{RUN-0008} & embedding probes  & ESM-2 t6\_8M, 320-dim, 3 probe families & 135 fits, 60{,}000 rows \\
+\runid{RUN-0009} & attribution       & influence, H5; guided vs random, H6 & 3{,}000 pool, budget 1{,}000 \\
+\runid{RUN-0010} & conformal         & global vs provenance-stratified, H7 & 6{,}000 calibration rows \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The analysed freeze is the \NumVariants-variant prefix sample of \NumAssays{}
+ProteinGym substitution assays; 30 assays are loaded and 28 enter the paired
+classical tests because per-assay Spearman $\rho$ is undefined for assays with
+constant predictions. Two disclosures matter for reading the random-split
+condition: 7{,}628 of 60{,}000 rows are exact duplicate sequences that can
+straddle a random split, and \artifact{BLAT_ECOLX_Deng_2012} and
+\artifact{BLAT_ECOLX_Stiffler_2015} contain the same 2{,}000 sequences. The
+random condition is therefore leakage-positive by construction; it is disclosed
+rather than corrected.
+
+\subsection{Validity gate (EXP-0000)}
+
+The gate was executed on synthetic regression data before any attribution run.
+It passed all three frozen checks (Table~\ref{tab:gate}). This establishes
+internal consistency of the estimator against leave-one-out retraining on data
+with a known answer. It does not establish biological validity, and the record
+carries the label \texttt{SYNTHETIC}; it is reproduced here only because the
+gate's outcome licenses the attribution runs, not because it is a result about
+proteins.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Synthetic validity gate. Values from
+\artifact{results/runs/exp0000_validity.json}
+(config hash \artifact{cc6a2ac9...}), label \texttt{SYNTHETIC}. Thresholds were
+frozen before execution. This is a code-path check, not biological evidence.}
+\label{tab:gate}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Check & Quantity & Threshold & Observed (synthetic) \\
+\midrule
+Influence vs.\ LOO & Spearman $\rho$ & $\geq 0.90$ & 0.989 \\
+Top-$k$ overlap    & overlap at $k=10$ & $\geq 0.60$ & 0.800 \\
+Seed stability     & minimum rank corr. & $\geq 0.50$ & 0.659 \\
+\midrule
+Gate outcome       & pass / fail & --- & PASS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Leakage under identity-controlled splits (H1, H2)}
+
+Table~\ref{tab:h1} reports the H1 comparison. For the primary model the
+random-minus-identity difference is in the expected direction but does not meet
+the frozen rule: $p = 0.284$, Cliff's $\delta = 0.171$, against a requirement of
+$p < 0.05$ and $\delta > 0.2$. The estimated mean difference is 0.036, close in
+magnitude to the 0.031 estimated for BLOSUM62-window, but the primary model's
+random-split performance is itself near zero (0.021), leaving little headroom
+and wide assay-level variance.
+
+Two secondary analyses do meet the H1 rule. BLOSUM62-window drops from 0.076 to
+0.045 ($p = 0.0179$, $\delta = 0.247$). ESM-2 $k$NN drops from 0.349 to 0.013
+($p = 1.86 \times 10^{-9}$, $\delta = 0.956$), the largest effect in the study.
+These are labelled secondary: they are reported across the a-priori probe
+families and the primary model was not re-selected after seeing them. One
+secondary result points the other way: ESM-2 ridge has significantly
+\emph{higher} identity-split than random-split performance (0.082 vs.\ 0.014,
+$p = 0.0062$, $\delta = -0.302$), so the leakage signal is model-dependent in
+sign, not merely in size.
+
+\begin{table}[t]
+\centering
+\small
+\caption{H1: random versus identity-50\% splits, mean per-assay Spearman
+$\rho$ across five seeds. Source:
+\artifact{results/tables/table_hypothesis_tests.csv} and
+\artifact{table_split_performance.csv}, runs \runid{RUN-0007} and
+\runid{RUN-0008}. Accept rule: $p<0.05$ and Cliff's $\delta>0.2$.
+\textbf{Bold} marks accepted secondary results; the primary model is
+\texttt{kmer\_gbm} (first row). $n$ is the number of assays with finite $\rho$
+under both conditions.}
+\label{tab:h1}
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+Model & Random & Identity 0.5 & $\Delta$ & $p$ & $\delta$ & $n$ \\
+\midrule
+\texttt{kmer\_gbm}        & 0.021 & $-0.015$ & 0.036 & 0.284 & 0.171 & 28 \\
+\texttt{onehot\_ridge}    & 0.017 & 0.021 & $-0.004$ & 0.210 & $-0.224$ & 28 \\
+\texttt{blosum62\_window} & 0.076 & 0.045 & 0.031 & \textbf{0.0179} & \textbf{0.247} & 28 \\
+\texttt{embed\_ridge}     & 0.014 & 0.082 & $-0.068$ & 0.0062 & $-0.302$ & 30 \\
+\texttt{embed\_gbm}       & 0.012 & 0.007 & 0.006 & 0.262 & $-0.145$ & 22 \\
+\texttt{embed\_knn}       & 0.349 & 0.013 & 0.335 & $\mathbf{1.86\times10^{-9}}$ & \textbf{0.956} & 30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig_split_performance.png}
+\caption{Mean per-assay Spearman $\rho$ by split scheme for the classical
+models (seed 0), whiskers are 10{,}000-resample bootstrap 95\% intervals over
+assays. Generated from \runid{RUN-0006}/\runid{RUN-0007}; the identity-0.5 and
+identity-0.7 bars coincide because their partitions are identical (see
+Table~\ref{tab:h2}).}
+\label{fig:split}
+\end{figure}
+
+Table~\ref{tab:h2} reports the identity gradient. For the primary model the
+Page test for an increasing trend from ceiling 0.3 to 0.5 to 0.7 gives
+$p = 0.656$ on 28 assays, so H2 is not accepted. The 0.5 and 0.7 conditions are
+numerically identical in this freeze: single-linkage clustering on the 30 assay
+representatives yields 25 clusters at both ceilings with the same membership,
+hence identical train/test partitions and identical $\rho$. The gradient
+therefore has two distinct points, not three, and the registered trend test is
+degenerate as executed. We report this as a property of the freeze, not as
+evidence for or against an identity effect.
+
+\begin{table}[t]
+\centering
+\small
+\caption{H2: mean per-assay $\rho$ (complete case) by identity ceiling. Source:
+\artifact{results/tables/table_identity_trend.csv} (\runid{RUN-0007}) and
+\runid{RUN-0008} secondary block. The 0.5 and 0.7 columns coincide exactly
+because the clusterings coincide (25 clusters, same assay membership).
+$p$ is Page's one-sided increasing test.}
+\label{tab:h2}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & 0.3 & 0.5 & 0.7 & Page $p$ ($n$) \\
+\midrule
+\texttt{kmer\_gbm}        & 0.004 & $-0.015$ & $-0.015$ & 0.656 (28) \\
+\texttt{onehot\_ridge}    & $-0.001$ & 0.017 & 0.017 & 0.349 (30) \\
+\texttt{blosum62\_window} & 0.057 & 0.045 & 0.045 & 0.789 (28) \\
+\texttt{embed\_ridge}     & 0.087 & 0.082 & 0.082 & 0.877 (30) \\
+\texttt{embed\_gbm}       & 0.019 & 0.007 & 0.007 & 0.939 (30) \\
+\texttt{embed\_knn}       & 0.018 & 0.013 & 0.013 & 0.781 (30) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig_identity_trend.png}
+\caption{Complete-case mean $\rho$ versus identity ceiling for the classical
+models, with Page one-sided $p$ annotated. Generated from \runid{RUN-0007}. The
+flat 0.5--0.7 segment is the degeneracy described in the text, not a plateau in
+a three-point trend.}
+\label{fig:identity}
+\end{figure}
+
+\subsection{Held-out functional group (H3a)}
+
+The family split holds out coarse \texttt{coarse\_selection\_type} groups, a
+four-level functional proxy rather than a sequence-homology family. For the
+primary model, held-out-group performance is lower than random (0.014 below,
+$p = 0.0628$, $\delta = -0.235$) but misses the $p<0.05$ rule. BLOSUM62-window
+passes ($p = 0.0264$, $\delta = -0.219$). ESM-2 $k$NN shows the largest gap:
+0.002 versus 0.349, $p = 1.86\times10^{-9}$, $\delta = -0.976$. In contrast,
+ESM-2 ridge performs \emph{better} on the held-out functional group than on
+random (0.121 vs.\ 0.014, $p = 5.6\times10^{-5}$), a reversal that is consistent
+with its H1 reversal and reinforces that probe family dominates the direction of
+the result.
+
+\begin{table}[t]
+\centering
+\small
+\caption{H3a: held-out functional group versus random, mean $\rho$ across five
+seeds. Source: \artifact{results/tables/table_hypothesis_tests.csv}
+(\runid{RUN-0007}) and \runid{RUN-0008}. Negative $\Delta$ means the held-out
+group is worse. Accept rule: paired $p<0.05$ in the registered direction.}
+\label{tab:h3}
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+Model & Family & Random & $\Delta$ & $p$ & $\delta$ & $n$ \\
+\midrule
+\texttt{kmer\_gbm}        & $-0.014$ & 0.021 & $-0.035$ & 0.0628 & $-0.235$ & 28 \\
+\texttt{onehot\_ridge}    & 0.007 & 0.017 & $-0.010$ & 0.955 & 0.168 & 28 \\
+\texttt{blosum62\_window} & 0.043 & 0.076 & $-0.032$ & \textbf{0.0264} & $-0.219$ & 28 \\
+\texttt{embed\_ridge}     & 0.121 & 0.014 & 0.107 & $5.6\times10^{-5}$ & 0.431 & 30 \\
+\texttt{embed\_gbm}       & 0.020 & 0.012 & 0.008 & 0.337 & 0.202 & 22 \\
+\texttt{embed\_knn}       & 0.002 & 0.349 & $-0.347$ & $\mathbf{1.86\times10^{-9}}$ & $\mathbf{-0.976}$ & 30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Does attribution predict collapse? (H5)}
+
+Influence is computed by the closed-form estimator on a ridge probe over frozen
+ESM-2 embeddings, with $\lambda_{\text{reg}} = 1.0$, mean aggregation over test
+points and no normalisation (executed configuration, \runid{RUN-0009}). The
+per-assay statistic is the share of absolute influence carried by training rows
+from the same assay, that is, by near-homologs. The leakage delta is
+$\rho_{\text{random}} - \rho_{\text{identity50}}$ from \runid{RUN-0008} for
+\texttt{embed\_ridge}, the model on which the influence probe was fitted.
+
+The association is positive but not significant: Spearman $\rho = 0.253$ on 30
+assays, $p = 0.177$, against the rule $\rho > 0$ and $p < 0.05$. H5 is not
+accepted (Table~\ref{tab:h5}, Figure~\ref{fig:influence}). The concentration
+distribution is highly skewed, with one assay at 0.695 and the remaining 29
+between 0.021 and 0.093; the rank test is therefore not driven by a single
+scale, but the dispersion is large enough that a rank correlation of this size
+is compatible with no association.
+
+\begin{table}[t]
+\centering
+\small
+\caption{H5: Spearman association between near-homolog influence concentration
+and the random-minus-identity leakage delta. Source:
+\artifact{results/runs/RUN-0009.json} (config hash \artifact{16252ab2...});
+aggregated in \artifact{results/tables/table_hypothesis_tests.csv}.}
+\label{tab:h5}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Spearman $\rho$ across assays & 0.253 \\
+$p$-value (two-sided)         & 0.177 \\
+Assays                        & 30 \\
+Accept rule                   & $\rho>0$ and $p<0.05$ \\
+Outcome                       & not accepted \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/fig_attribution_vs_delta.png}
+\caption{Assay-level influence concentration versus leakage delta
+($\rho_{\text{random}} - \rho_{\text{identity50}}$ for \texttt{embed\_ridge}).
+One point per assay; generated from \runid{RUN-0009}. The plotted association
+does not meet the pre-registered significance rule.}
+\label{fig:influence}
+\end{figure}
+
+\subsection{Attribution-guided selection (H6)}
+
+At a budget of 1{,}000 training rows, the guided arm reaches mean $\rho = 0.026$
+versus 0.006 for the random arm, a difference of 0.019 with $p = 0.124$ and
+Cliff's $\delta = 0.027$. H6 is not accepted (Table~\ref{tab:selection}). Two
+implementation details bound the claim. First, the executed comparison
+evaluates on the seed-0 random-split test rows, not on held-out functional
+groups as the registration wording states; this is a deviation and is reported
+as such. Second, the effect size is close to zero even in the favourable
+direction, so the data are consistent with no practical benefit from guided
+selection at this budget.
+
+\begin{table}[t]
+\centering
+\small
+\caption{H6: attribution-guided versus random selection at equal budget,
+paired by assay. Source: \artifact{results/runs/RUN-0009.json}; 30 assays.
+Executed evaluation is on random-split test rows (deviation from the registered
+held-out-family wording).}
+\label{tab:selection}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Value \\
+\midrule
+Budget (rows)                              & 1{,}000 \\
+Mean $\rho$, guided                        & 0.026 \\
+Mean $\rho$, random                        & 0.006 \\
+Mean paired difference (guided $-$ random) & 0.019 \\
+Wilcoxon $p$                               & 0.124 \\
+Cliff's $\delta$                           & 0.027 \\
+Accept rule                                & $p<0.05$ and $\delta>0$ \\
+Outcome                                    & not accepted \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Uncertainty under shift (H4, H7)}
+
+\paragraph{H4.}
+The seed-dispersion component of H4 is \emph{not testable} with the executed
+baseline: \texttt{HistGradientBoostingRegressor} with fixed settings is
+deterministic across seed labels, so the observed across-seed dispersion is
+floating-point noise (order $10^{-14}$). No $p$-value from that comparison is
+reported as evidence in either direction. The conformal arm supplies the valid
+uncertainty evidence: coverage falls from 0.904 (in-distribution, global
+interval) to 0.539 under identity shift, and from 0.911 to 0.648 for the
+stratified interval (Table~\ref{tab:conformal}). Because the global interval
+width is fixed by the calibration rows, the registered ``interval width
+increases'' test cannot be evaluated for global intervals; the only executed
+width test compares stratified against global and is reported under H7.
+
+\paragraph{H7.}
+Stratification is accepted only if $|{\rm coverage}-0.9|$ is smaller for the
+stratified interval on at least four of five provenance strata and the paired
+width test gives $p<0.05$. The first condition fails: stratified coverage is
+closer to nominal on exactly one stratum, Eukaryote (0.860 vs.\ 0.041; the
+global interval is badly anti-conservative there), while Mammal and Prokaryote
+favour the global interval marginally and Other and Virus are ties to the
+reported precision. The width test is significant in the \emph{opposite}
+direction from a useful correction: stratified intervals are far wider
+($p = 0.0140$, $\delta = -0.733$; mean width 3{,}434 vs.\ 103).
+
+The mechanism is visible in the calibration quantiles. The Eukaryote stratum
+requires $q = 12{,}824.7$ while the global quantile is 51.7, producing a mean
+stratified width of 25{,}649 on that stratum alone (Table~\ref{tab:conformal}).
+Coverage does improve from 0.041 to 0.860 there, but at a width that makes the
+interval uninformative, and it still falls short of 0.9. H7 is therefore not
+accepted, and the stratified procedure is reported as a coverage-repair
+mechanism with a pathological width cost on the smallest, most heterogeneous
+stratum rather than as a usable calibration fix.
+
+\begin{table}[t]
+\centering
+\small
+\caption{H7: conformal coverage and mean interval width under identity shift,
+global versus provenance-stratified calibration (nominal 0.90, $\alpha=0.1$).
+Source: \artifact{results/tables/table_conformal_coverage.csv},
+\runid{RUN-0010}, config hash \artifact{31b30217...}. Calibration uses
+random-split validation rows (6{,}000); evaluation uses identity-0.5
+held-out-assay rows. The global width is constant by construction.}
+\label{tab:conformal}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Stratum ($n$) & Global cov. & Stratified cov. & Global width & Stratified width \\
+\midrule
+Eukaryote (800)   & 0.041 & 0.860 & 103.5 & 25{,}649.4 \\
+Mammal (2{,}000)  & 0.794 & 0.794 & 103.5 & 15.4 \\
+Other (200)       & 0.000 & 0.000 & 103.5 & 10.7 \\
+Prokaryote (1{,}600) & 0.506 & 0.506 & 103.5 & 17.0 \\
+Virus (1{,}400)   & 0.572 & 0.572 & 103.5 & 17.7 \\
+\midrule
+\multicolumn{5}{@{}l}{Paired width test (stratified $-$ global): $p=0.0140$, $\delta=-0.733$, $n=30$} \\
+\multicolumn{5}{@{}l}{Stratified closer to 0.9 on: 1 of 5 strata. Outcome: not accepted.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/fig_conformal_coverage.png}
+\caption{Empirical coverage under identity shift by provenance stratum, global
+versus provenance-stratified conformal intervals; dashed line is nominal 0.90.
+Generated from \runid{RUN-0010}. Both intervals undercover on every stratum;
+the stratified interval repairs the Eukaryote stratum only at a very large
+width (Table~\ref{tab:conformal}).}
+\label{fig:coverage}
+\end{figure}
+
+\paragraph{In-distribution diagnostic.}
+On random-split test rows, marginal coverage is 0.904 (global) and 0.911
+(stratified). The marginal figure hides stratum-level failure: the global
+interval covers 0.43 of Eukaryote rows while the stratified interval covers
+0.91, at widths of 103.5 and 25{,}649 respectively. Marginal coverage alone is
+therefore not sufficient evidence of calibration, which is the descriptive
+point that survives the failed H7 test.
+
+\subsection{Split performance summary (exploratory)}
+
+Table~\ref{tab:splitperf} collects the five-seed mean $\rho$ for all six models
+on the random, identity-0.5 and held-out-group conditions. It is the table
+behind the H1 and H3a tests and is exploratory with respect to model comparison:
+the pre-registered primary model is \texttt{kmer\_gbm}, and no model is declared
+best. The table is included because the model-dependence of the leakage signal
+is the paper's main secondary finding, and a reader needs the raw pattern to
+judge it.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Mean per-assay $\rho$ across five seeds by split scheme (exploratory).
+Source: \artifact{results/tables/table_split_performance.csv} (\runid{RUN-0007})
+and the \runid{RUN-0008} secondary block. The identity-0.7 column is omitted
+because it is identical to identity-0.5. $n$ per cell varies 22--30; see the CSV.}
+\label{tab:splitperf}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Random & Identity 0.5 & Held-out group \\
+\midrule
+\texttt{onehot\_ridge}    & 0.017 & 0.017 & 0.005 \\
+\texttt{kmer\_gbm}        & 0.021 & $-0.015$ & $-0.014$ \\
+\texttt{blosum62\_window} & 0.076 & 0.045 & 0.043 \\
+\texttt{embed\_ridge}     & 0.014 & 0.082 & 0.121 \\
+\texttt{embed\_gbm}       & 0.012 & 0.007 & 0.020 \\
+\texttt{embed\_knn}       & 0.349 & 0.013 & 0.002 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reading guide.}
+The confirmatory claim of this paper is the set of nulls in
+Tables~\ref{tab:h1}--\ref{tab:conformal}: under the frozen rules, the primary
+attribution, selection and calibration hypotheses do not pass. The secondary
+BLOSUM62-window and ESM-2 $k$NN results are reported as secondary signals that
+the leakage direction is real for some representations, not as replacements for
+the primary test. No threshold was changed after the runs, and no model was
+promoted to primary.

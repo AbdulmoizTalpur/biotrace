@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BioTrace — auditing homology leakage in protein language model benchmarks</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #171d24;
+    --panel-2: #1e262f;
+    --ink: #e6edf3;
+    --muted: #9aa7b4;
+    --line: #2a3440;
+    --accent: #6ee7b7;
+    --accent-2: #7dd3fc;
+    --warn: #fbbf24;
+    --null: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header {
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #131a21 0%, #0f1419 100%);
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  .hero { padding: 64px 0 40px; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 14px;
+  }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 18px; letter-spacing: -0.02em; }
+  h1 span { color: var(--muted); display: block; font-size: 20px; font-weight: 500; margin-top: 12px; letter-spacing: 0; }
+  .lede { font-size: 18px; color: #c7d2dc; max-width: 44em; }
+  nav {
+    display: flex; flex-wrap: wrap; gap: 18px;
+    padding: 14px 0 0; font-size: 14px;
+  }
+  nav a { color: var(--muted); }
+  nav a:hover { color: var(--ink); }
+  .facts {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px; margin: 34px 0 0;
+  }
+  .fact {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .fact b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .fact span { font-size: 12px; color: var(--muted); }
+  section { padding: 48px 0; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 26px; font-size: 15px; }
+  h3 { font-size: 17px; margin: 28px 0 8px; }
+  p { margin: 0 0 14px; }
+  ul { margin: 0 0 16px; padding-left: 22px; }
+  li { margin: 0 0 7px; }
+  code {
+    font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--panel-2); border: 1px solid var(--line);
+    padding: 1px 5px; border-radius: 4px;
+  }
+  pre {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px 18px; overflow-x: auto; font-size: 13px; line-height: 1.6;
+  }
+  pre code { background: none; border: 0; padding: 0; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .card h4 { margin: 0 0 8px; font-size: 15px; }
+  .card p { margin: 0; color: #c7d2dc; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 10px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pill {
+    display: inline-block; font-size: 11px; letter-spacing: .04em;
+    padding: 2px 8px; border-radius: 999px; border: 1px solid;
+    white-space: nowrap;
+  }
+  .pill.no { color: var(--null); border-color: #7f2d2d; background: #2a1515; }
+  .pill.yes { color: var(--accent); border-color: #2c6b52; background: #12251f; }
+  .pill.nt { color: var(--warn); border-color: #6b5320; background: #251d0f; }
+  figure { margin: 26px 0 0; }
+  figure img {
+    width: 100%; height: auto; display: block; border-radius: 10px;
+    border: 1px solid var(--line); background: #fff;
+  }
+  figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .note {
+    border-left: 3px solid var(--accent); background: var(--panel);
+    padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 22px 0;
+    font-size: 15px;
+  }
+  .warnnote { border-left-color: var(--warn); }
+  footer { padding: 40px 0 64px; color: var(--muted); font-size: 14px; }
+  footer a { color: var(--muted); text-decoration: underline; }
+  .toc { font-size: 13px; color: var(--muted); }
+  @media (max-width: 620px) {
+    h1 { font-size: 30px; }
+    .hero { padding: 44px 0 32px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hero">
+    <p class="eyebrow">Pre-registered research · CPU-only</p>
+    <h1>
+      BioTrace
+      <span>Auditing homology leakage in protein language model benchmarks — and reporting the nulls.</span>
+    </h1>
+    <p class="lede">
+      Deep mutational scanning assays mutate one protein thousands of times, so a random
+      train/test split lets a model retrieve near-copies instead of generalising. BioTrace freezes
+      a 60,000-variant ProteinGym slice, controls sequence identity explicitly, and tests seven
+      hypotheses fixed before any result was seen. Most of them come back null. One embedding probe
+      does not.
+    </p>
+    <nav>
+      <a href="#overview">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#figures">Figures</a>
+      <a href="#limits">Limitations</a>
+      <a href="#links">Links</a>
+    </nav>
+    <div class="facts">
+      <div class="fact"><b>60,000</b><span>variants · 30 assays · 52,372 unique sequences</span></div>
+      <div class="fact"><b>7</b><span>pre-registered hypotheses, H1–H7</span></div>
+      <div class="fact"><b>1.91 h</b><span>full ESM-2 t6_8M extraction on CPU</span></div>
+      <div class="fact"><b>222</b><span>tests passing (1 skipped), offline</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p class="sub">A negative-results study with one real secondary signal.</p>
+
+  <p>
+    Benchmark scores for protein language models are usually reported on random splits. Because DMS
+    assays are dense mutation scans of a single sequence, those splits are dominated by near-duplicate
+    pairs, and published work has measured how much that inflates results — for example an 11.1%
+    average distortion from data overlap (Hermann 2024) and a 7.6% mean AUROC drop when identity is
+    capped at 10% (Kabir 2024). BioTrace asks a narrower, auditable question: on a small frozen slice
+    that fits a laptop CPU, how much of a classical baseline's random-split advantage survives when
+    sequence identity between train and test is controlled?
+  </p>
+
+  <p>
+    The answer, on the primary model, is: not measurably. H1 is not accepted
+    (<code>kmer_gbm</code>: 0.0212 vs −0.0150 mean per-assay Spearman ρ, p = 0.284, Cliff's
+    δ = 0.171, n = 28; <code>results/tables/table_hypothesis_tests.csv</code>, RUN-0007). H2, H3a,
+    H5 and H6 are also nulls, H4 is not testable as registered, and H7 fails on 1 of 5 strata. Two
+    results stand out from the noise: a BLOSUM62-window baseline that <em>does</em> pass H1 and H3a,
+    and a k-nearest-neighbour readout on real ESM-2 <code>t6_8M</code> embeddings that falls from
+    0.3487 to 0.0134 under an identity ceiling (p = 1.86 × 10⁻⁹, δ = 0.956, n = 30; RUN-0008).
+  </p>
+
+  <div class="note">
+    <strong>The finding is the protocol.</strong> The hypotheses, thresholds, seeds and effect-size
+    bar were frozen in <code>DECISIONS.md</code> (DEC-0005, DEC-0010) before the corrected runs. A
+    review later found the original sequence-identity estimator invalid for long proteins
+    (DEC-0014); the runs were superseded and repeated as RUN-0006 … RUN-0010 without moving a single
+    acceptance rule.
+  </div>
+</section>
+
+<section id="method">
+  <h2>Method</h2>
+  <p class="sub">Frozen data, declared splits, paired statistics, run-level provenance.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>1 · Freeze</h4>
+      <p>30 ProteinGym v1.3 substitution assays × first 2,000 rows = 60,000 variants, capped at
+      2,000 per assay. Dataset fingerprint <code>a306061d…</code>, verified before every stage.</p>
+    </div>
+    <div class="card">
+      <h4>2 · Split</h4>
+      <p><code>random</code>, <code>identity</code> at 0.3 / 0.5 / 0.7 ceilings (cluster-disjoint),
+      and <code>family</code> (held-out functional group). Five seeds, all reported.</p>
+    </div>
+    <div class="card">
+      <h4>3 · Model</h4>
+      <p>Classical baselines (<code>onehot_ridge</code>, <code>kmer_gbm</code> primary,
+      <code>blosum62_window</code>) and frozen-embedding probes (<code>embed_ridge</code>,
+      <code>embed_gbm</code>, <code>embed_knn</code>) on ESM-2 <code>t6_8M</code>.</p>
+    </div>
+    <div class="card">
+      <h4>4 · Test</h4>
+      <p>Mean per-assay Spearman ρ; bootstrap 95% CI (10,000 resamples, seed 0); paired Wilcoxon,
+      two-sided, α = 0.05; Cliff's δ as effect size. Conjunctive acceptance rules per hypothesis.</p>
+    </div>
+  </div>
+
+  <h3>Pre-registered hypotheses</h3>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Question</th><th>Acceptance rule</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>H1</td><td>Does a random split beat an identity-0.5 split?</td><td>p &lt; 0.05 <em>and</em> Cliff's δ &gt; 0.2</td></tr>
+      <tr><td>H2</td><td>Does performance fall monotonically as the identity ceiling tightens?</td><td>Page trend p &lt; 0.05</td></tr>
+      <tr><td>H3a</td><td>Does a held-out functional group hurt more than a random split?</td><td>paired p &lt; 0.05</td></tr>
+      <tr><td>H4</td><td>Does across-seed dispersion shrink under identity shift?</td><td>paired p &lt; 0.05</td></tr>
+      <tr><td>H5</td><td>Is attribution concentrated on near-homologs where leakage is largest?</td><td>ρ &gt; 0 and p &lt; 0.05</td></tr>
+      <tr><td>H6</td><td>Does influence-guided row selection beat random selection?</td><td>p &lt; 0.05 and δ &gt; 0</td></tr>
+      <tr><td>H7</td><td>Does provenance-stratified conformal calibration survive shift?</td><td>closer on ≥ 4/5 strata and width p &lt; 0.05</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Stack</h3>
+  <p>
+    Python 3.12, PyTorch CPU, Hugging Face Transformers (ESM-2 <code>t6_8M</code>), Biopython,
+    NumPy / Pandas / scikit-learn / SciPy. Exact pure-Python sequence identity for equal-length
+    pairs (MMseqs2 is substituted and documented). A stdlib <code>http.server</code> dashboard reads
+    the result artefacts read-only; it never trains and never invents a result.
+  </p>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <p class="sub">All values from <code>results/tables/*.csv</code> and <code>results/runs/*.json</code>; each row names its source.</p>
+
+  <h3>Primary hypotheses on the 60k prefix sample</h3>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Model / contrast</th><th class="num">Statistic</th><th>n</th><th>Verdict</th><th>Source</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>H1</td><td><code>kmer_gbm</code> random vs identity-0.5</td>
+        <td class="num">0.0212 vs −0.0150 · p = 0.284 · δ = 0.171</td><td>28</td>
+        <td><span class="pill no">not accepted</span></td><td><code>table_hypothesis_tests.csv</code></td>
+      </tr>
+      <tr>
+        <td>H1</td><td><code>blosum62_window</code> random vs identity-0.5</td>
+        <td class="num">0.0755 vs 0.0448 · p = 0.0179 · δ = 0.247</td><td>28</td>
+        <td><span class="pill yes">accepted</span></td><td><code>table_hypothesis_tests.csv</code></td>
+      </tr>
+      <tr>
+        <td>H2</td><td><code>kmer_gbm</code> Page trend over 0.3 / 0.5 / 0.7</td>
+        <td class="num">p = 0.656</td><td>28</td>
+        <td><span class="pill no">not accepted</span></td><td><code>table_identity_trend.csv</code></td>
+      </tr>
+      <tr>
+        <td>H3a</td><td><code>kmer_gbm</code> family vs random</td>
+        <td class="num">−0.0138 vs 0.0212 · p = 0.0628 · δ = −0.235</td><td>28</td>
+        <td><span class="pill no">not accepted</span></td><td><code>table_hypothesis_tests.csv</code></td>
+      </tr>
+      <tr>
+        <td>H4</td><td>dispersion under identity shift</td>
+        <td class="num">deterministic baseline → FP noise</td><td>—</td>
+        <td><span class="pill nt">not testable</span></td><td><code>table_hypothesis_tests.csv</code></td>
+      </tr>
+      <tr>
+        <td>H5</td><td>influence concentration vs leakage Δ</td>
+        <td class="num">ρ = 0.253 · p = 0.177</td><td>30</td>
+        <td><span class="pill no">not accepted</span></td><td><code>RUN-0009.json</code></td>
+      </tr>
+      <tr>
+        <td>H6</td><td>guided vs random 1,000-row selection</td>
+        <td class="num">0.0256 vs 0.0063 · p = 0.124 · δ = 0.027</td><td>30</td>
+        <td><span class="pill no">not accepted</span></td><td><code>RUN-0009.json</code></td>
+      </tr>
+      <tr>
+        <td>H7</td><td>provenance-stratified conformal under identity shift</td>
+        <td class="num">better on 1/5 strata · width p = 0.0140</td><td>5 strata</td>
+        <td><span class="pill no">not accepted</span></td><td><code>table_conformal_coverage.csv</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Secondary signal: ESM-2 k-NN</h3>
+  <p>
+    A k-nearest-neighbour readout on real <code>facebook/esm2_t6_8M_UR50D</code> embeddings (layer
+    −1, mean-pooled, 320-dim, float16) drops from 0.3487 on random splits to 0.0134 under an
+    identity-0.5 ceiling: p = 1.86 × 10⁻⁹, Cliff's δ = 0.956, n = 30
+    (<code>results/runs/RUN-0008.json</code> → <code>secondary_hypotheses.embed_knn</code>). The
+    same probe scores 0.0021 on held-out functional groups. This is a leakage measurement, not a
+    capability claim: it says retrieval of near-copies is doing most of the work. Note that
+    <code>embed_ridge</code> moves in the opposite direction (0.0139 random vs 0.0818 identity-0.5),
+    so the readout matters.
+  </p>
+  <p>
+    These embedding probes are explicitly secondary. The registered primary model is
+    <code>kmer_gbm</code>, and no primary model was re-selected after seeing results.
+  </p>
+</section>
+
+<section id="figures">
+  <h2>Figures</h2>
+  <p class="sub">Four figures generated from run records; each footer carries the run id, config-hash prefix and dataset fingerprint.</p>
+
+  <figure>
+    <img src="../../results/figures/fig_split_performance.png"
+         alt="Bar chart of mean per-assay Spearman rho by split scheme for one-hot ridge, k-mer GBM and BLOSUM62-window baselines." />
+    <figcaption>
+      Split-type performance on the 60k ProteinGym prefix sample (mean per-assay ρ, seed 0).
+      Source: <code>table_split_performance.csv</code>, RUN-0007.
+    </figcaption>
+  </figure>
+
+  <figure>
+    <img src="../../results/figures/fig_identity_trend.png"
+         alt="Line chart of mean per-assay Spearman rho against identity ceiling threshold for each model." />
+    <figcaption>
+      Leakage trend with allowable sequence identity. The 0.5 and 0.7 points coincide, which caps
+      what the three-point trend can show. Source: <code>table_identity_trend.csv</code>, RUN-0007.
+    </figcaption>
+  </figure>
+
+  <figure>
+    <img src="../../results/figures/fig_attribution_vs_delta.png"
+         alt="Scatter plot of attribution concentration on near-homologs against random-minus-identity rho delta." />
+    <figcaption>
+      H5: attribution concentration versus leakage delta, per assay. ρ = 0.253, p = 0.177, n = 30.
+      Source: <code>RUN-0009.json</code>; rendered by <code>src/biotrace/report/figures.py</code>.
+    </figcaption>
+  </figure>
+
+  <figure>
+    <img src="../../results/figures/fig_conformal_coverage.png"
+         alt="Grouped bar chart of conformal coverage by provenance stratum, global versus stratified, with a nominal 0.90 line." />
+    <figcaption>
+      H7: conformal coverage under identity shift by provenance stratum, nominal 0.90 dashed.
+      Stratified calibration is closer on 1 of 5 strata. Source:
+      <code>table_conformal_coverage.csv</code>, RUN-0010.
+    </figcaption>
+  </figure>
+</section>
+
+<section id="limits">
+  <h2>Limitations</h2>
+  <p class="sub">Stated here so that a reviewer cannot find one we have not.</p>
+
+  <ul>
+    <li><strong>Prefix sample, not the full benchmark.</strong> 30 of 217 assays, first 2,000 rows each. Not a random sample of ProteinGym.</li>
+    <li><strong>The identity ceiling is effectively two-valued.</strong> The 0.5 and 0.7 rows are numerically identical on this sample, so H2 has only two distinct levels.</li>
+    <li><strong>"Family" is a proxy.</strong> A four-level upstream selection type (OrganismalFitness / Stability / Activity / Binding), not a Pfam family holdout.</li>
+    <li><strong>Identity estimation is approximate for unequal-length sequences.</strong> Exact ungapped identity is used for equal-length pairs; the earlier k-mer estimator was invalid and its runs were superseded (DEC-0014).</li>
+    <li><strong>Attribution is a probe-level proxy.</strong> Closed-form ridge influence over frozen embeddings; ESM-2's pretraining corpus is not public, so corpus-level attribution is infeasible (DEC-0009).</li>
+    <li><strong>Conformal coverage under shift is a diagnostic, not a guarantee.</strong> Exchangeability fails by construction; the in-sample diagnostic block is optimistic and labelled as such.</li>
+    <li><strong>Provenance gaps are disclosed.</strong> Corrected runs record <code>git_dirty = true</code>, the bootstrap CI reuses the seed-0 per-assay vector, and duplicate rows / duplicate BLAT assay sets exist in the upstream release.</li>
+    <li><strong>No scaling claim.</strong> <code>t12_35M</code> was projected at 4.38 h against a 4 h budget and skipped; FLIP embeddings were not run.</li>
+  </ul>
+</section>
+
+<section id="links">
+  <h2>Links</h2>
+  <p class="sub">Everything below is in the repository; nothing is hosted externally.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>Read</h4>
+      <p>
+        <a href="../../README.md">README</a> — install, quickstart, results summary<br />
+        <a href="../../paper/README.md">Paper (skeleton)</a> — LaTeX design document, no results yet<br />
+        <a href="../blog_post.md">Technical blog post</a> — the research story<br />
+        <a href="../architecture.md">Architecture note</a> — module and provenance flows
+      </p>
+    </div>
+    <div class="card">
+      <h4>Verify</h4>
+      <p>
+        <a href="../../results/tables/table_hypothesis_tests.csv">Hypothesis tests table</a><br />
+        <a href="../../results/tables/table_split_performance.csv">Split performance table</a><br />
+        <a href="../../results/tables/table_conformal_coverage.csv">Conformal coverage table</a><br />
+        <a href="../../docs/REPRODUCIBILITY.md">Reproducibility guide</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="note warnnote">
+    The manuscript under <code>paper/</code> is a LaTeX skeleton whose status header says "design
+    document, no results". Do not cite numbers from it; cite the CSV or run record instead.
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p>
+    BioTrace · MIT licensed · dataset fingerprint <code>a306061d…</code> ·
+    verified with Python 3.12.10 · CPU-only
+  </p>
+  <p class="toc">
+    Static, self-contained page: inline CSS only, no external scripts or fonts. Figures are
+    referenced from <code>results/figures/</code> by relative path.
+  </p>
+</footer>
+
+</body>
+</html>

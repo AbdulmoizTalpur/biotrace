@@ -12,12 +12,17 @@ Method / limitations
 * Identity is positional (ungapped) for equal-length sequences, which is exact
   for ProteinGym substitution variants.  A NumPy matrix path keeps this
   tractable for thousands of equal-length sequences.
-* For unequal lengths, :func:`pairwise_identity` still uses
-  :class:`difflib.SequenceMatcher` (gapped) when called directly, but
-  :func:`cluster_by_identity` uses a fast, explicitly approximate k-mer
-  identity estimate ``Dice(A,B) ** (1/k)`` on length-compatible pairs.  This
-  avoids quadratic gapped alignment at O(n^2) pair count and should be treated
-  as a research fallback, not an exact homology assignment.
+* For unequal lengths, clustering uses the same exact
+  :func:`pairwise_identity` path as a direct call: :class:`difflib.SequenceMatcher`
+  (gapped, normalised ``2*M/(len(a)+len(b))``).  This is the default for up to
+  ``exact_max_seqs`` (2,000) input sequences, which covers the representative-
+  level cross-assay case (~30 sequences, lengths up to ~3,500 aa, ~435 pairs).
+* Only when the input exceeds ``exact_max_seqs`` does the cross-length path fall
+  back to the fast k-mer estimate ``Dice(A,B) ** (1/k)``.  That estimate is
+  **not** used by the experiment pipeline and is clearly approximate: for long
+  proteins the k-mer universe saturates (at most 8,000 3-mers), so unrelated
+  proteins can appear ~0.5-0.6 identical.  Treat the fallback as a research
+  convenience, never as an exact homology assignment.
 * Single-linkage via union-find: sequences connected by a chain of pairs each
   meeting the threshold share a cluster.
 * The algorithm is O(n^2); it is intended for <=5,000 sequences and is
@@ -36,6 +41,10 @@ from typing import Iterable
 import numpy as np
 
 _DEFAULT_KMER = 3
+# Up to this many input sequences, cross-length comparisons use the exact
+# difflib path.  2,000 sequences is ~2M pairs; the experiment pipeline only
+# clusters ~30 assay representatives, so the default is exact there.
+_DEFAULT_EXACT_MAX_SEQS = 2_000
 
 
 def _clean(seq: object) -> str:
@@ -72,8 +81,15 @@ def _kmer_identity_estimate(
 
     For random substitutions, the probability that a k-mer survives is roughly
     ``identity ** k``, so the k-th root of the Dice coefficient approximates
-    positional identity.  Repetitive/low-complexity sequences can inflate this
-    estimate; use :func:`pairwise_identity` for an exact gapped comparison.
+    positional identity *while the k-mer universe is far from saturation*.  For
+    long proteins that assumption fails badly: with ``k=3`` there are only
+    8,000 possible amino-acid 3-mers, so even compositionally unrelated
+    sequences share most tokens and the estimate is grossly inflated (observed
+    ~0.59 for Zika vs HIV against a true identity of ~0.07).
+
+    This helper is therefore used only as the explicitly approximate fallback
+    for >``exact_max_seqs`` sequences; use :func:`pairwise_identity` for an
+    exact gapped comparison.
     """
     if not a or not b or not set_a or not set_b:
         return 0.0
@@ -91,6 +107,7 @@ def cluster_by_identity(
     prefilter: bool = True,
     exact_max_pairs: int = 2_000_000,
     kmer_size: int = _DEFAULT_KMER,
+    exact_max_seqs: int = _DEFAULT_EXACT_MAX_SEQS,
 ) -> list[int]:
     """Cluster sequences by single-linkage identity at *threshold*.
 
@@ -103,14 +120,22 @@ def cluster_by_identity(
         Identity in ``(0, 1]``.  Two sequences are linked when pairwise
         identity is ``>= threshold``.
     prefilter:
-        Apply the k-mer/length pre-filter to *unequal-length* candidates.
-        Equal-length comparisons are exact and always exhaustive.
+        Retained for API compatibility.  Only the mathematically safe length
+        bound (``min_len/max_len >= threshold``) is ever skipped; every
+        unequal-length pair in exact mode is scored with
+        :func:`pairwise_identity`.
     exact_max_pairs:
-        Retained for API compatibility; equal-length comparisons are
-        vectorised and always exhaustive.  Unequal-length comparisons are
-        filtered regardless when the pair count is large.
+        Retained for API compatibility; exact comparisons are exhaustive up
+        to ``exact_max_seqs`` and always exhaustive for equal lengths.
     kmer_size:
-        k for the cross-length pre-filter.
+        k for the approximate cross-length fallback used above
+        ``exact_max_seqs``.
+    exact_max_seqs:
+        Number of input sequences up to which cross-length comparisons use
+        the exact :func:`pairwise_identity` (difflib) path.  Defaults to
+        2,000, so the experiment pipeline's ~30 assay representatives are
+        always exact.  Above this cap the k-mer approximation is used and
+        results are explicitly approximate.
 
     Returns
     -------
@@ -122,6 +147,8 @@ def cluster_by_identity(
         raise ValueError(f"threshold must be in (0, 1], got {threshold!r}")
     if exact_max_pairs < 0:
         raise ValueError("exact_max_pairs must be non-negative")
+    if exact_max_seqs < 0:
+        raise ValueError("exact_max_seqs must be non-negative")
     if kmer_size < 1:
         raise ValueError("kmer_size must be >= 1")
 
@@ -167,29 +194,51 @@ def cluster_by_identity(
                 for local_j in hits:
                     union(src, indices[local_i + 1 + int(local_j)])
 
-    # Cross-length comparisons: length-compatible pairs scored with the fast
-    # (approximate) k-mer identity estimate.  prefilter=False still applies the
-    # length bound, because comparing wildly different lengths is meaningless.
+    # Cross-length comparisons.  For the representative-level regime
+    # (n <= exact_max_seqs) use the exact pairwise_identity path, matching a
+    # direct call and avoiding the saturated k-mer over-estimate.  The
+    # approximate k-mer path is a labelled fallback for large-n inputs only.
     lengths = sorted(by_length)
     if len(lengths) > 1:
-        kmer_cache: dict[int, set[str]] = {}
-        for group_pos, length_a in enumerate(lengths):
-            for length_b in lengths[group_pos + 1 :]:
-                if length_a / length_b < threshold:
-                    continue
-                for i in by_length[length_a]:
-                    set_a = kmer_cache.setdefault(
-                        i, _kmers(cleaned[i], kmer_size)
-                    )
-                    for j in by_length[length_b]:
-                        set_b = kmer_cache.setdefault(
-                            j, _kmers(cleaned[j], kmer_size)
+        exact_cross_length = n <= exact_max_seqs
+        if exact_cross_length:
+            for group_pos, length_a in enumerate(lengths):
+                for length_b in lengths[group_pos + 1 :]:
+                    # Safe bound: a normalised ratio cannot exceed
+                    # 2*min_len/(min_len+max_len) < 2*min_len/max_len.
+                    if length_a / length_b < threshold / 2.0:
+                        continue
+                    for i in by_length[length_a]:
+                        for j in by_length[length_b]:
+                            # Evaluate in input order so the exact path uses
+                            # the same pairwise_identity(a, b) call a direct
+                            # caller would make; this keeps results stable for
+                            # a fixed input ordering.
+                            first, second = (i, j) if i < j else (j, i)
+                            if (
+                                pairwise_identity(cleaned[first], cleaned[second])
+                                >= threshold
+                            ):
+                                union(first, second)
+        else:
+            kmer_cache: dict[int, set[str]] = {}
+            for group_pos, length_a in enumerate(lengths):
+                for length_b in lengths[group_pos + 1 :]:
+                    if length_a / length_b < threshold:
+                        continue
+                    for i in by_length[length_a]:
+                        set_a = kmer_cache.setdefault(
+                            i, _kmers(cleaned[i], kmer_size)
                         )
-                        estimate = _kmer_identity_estimate(
-                            cleaned[i], cleaned[j], set_a, set_b, kmer_size
-                        )
-                        if estimate >= threshold:
-                            union(i, j)
+                        for j in by_length[length_b]:
+                            set_b = kmer_cache.setdefault(
+                                j, _kmers(cleaned[j], kmer_size)
+                            )
+                            estimate = _kmer_identity_estimate(
+                                cleaned[i], cleaned[j], set_a, set_b, kmer_size
+                            )
+                            if estimate >= threshold:
+                                union(i, j)
 
     labels: dict[int, int] = {}
     out: list[int] = []

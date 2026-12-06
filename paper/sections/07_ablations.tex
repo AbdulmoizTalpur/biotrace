@@ -1,0 +1,138 @@
+\section{Ablation Studies}
+\label{sec:ablations}
+
+\paragraph{What was actually run.}
+The executed ablation budget is narrow, and this section reports it as such
+rather than describing a grid that does not exist. Only four sensitivity
+analyses have data: variation across model families, the identity-ceiling sweep,
+seed behaviour, and the H4 dispersion diagnostic. The remaining knobs listed at
+the end of the section were not run; they are named so that the gap between the
+design and the evidence is explicit.
+
+\subsection{Model-family sensitivity}
+
+This is the study's most informative ablation even though it is a secondary
+analysis. The same splits, seeds, row caps and evaluation protocol were applied
+to six representations, and the H1 and H3a outcomes differ in sign as well as
+magnitude (Table~\ref{tab:modelablation}). The effect is not a property of
+``protein language models'' as a class: ESM-2 $k$NN shows a very large drop
+under identity control, ESM-2 ridge shows a significant reversal, and the
+3-mer GBM that was registered as primary sits near zero on both conditions.
+
+Because the primary model was frozen before execution, this table cannot be used
+to promote a different model. Its role is diagnostic: it shows that the null on
+the primary model is a statement about that protocol, not evidence that leakage
+is absent from the benchmark.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Model-family sensitivity for H1 and H3a. Source:
+\artifact{results/tables/table_hypothesis_tests.csv} (\runid{RUN-0007}) and
+\runid{RUN-0008}. ``Accepted'' means the frozen rule passed for that model; only
+the first row is the pre-registered primary.}
+\label{tab:modelablation}
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+Model & Random $\rho$ & H1 $\Delta$ & H1 $p$ & H3a $\Delta$ & H3a $p$ & Status \\
+\midrule
+\texttt{kmer\_gbm}        & 0.021 & 0.036 & 0.284 & $-0.035$ & 0.0628 & primary, null \\
+\texttt{onehot\_ridge}    & 0.017 & $-0.004$ & 0.210 & $-0.010$ & 0.955 & secondary, null \\
+\texttt{blosum62\_window} & 0.076 & 0.031 & 0.0179 & $-0.032$ & 0.0264 & secondary, H1/H3a \\
+\texttt{embed\_ridge}     & 0.014 & $-0.068$ & 0.0062 & 0.107 & $5.6\times10^{-5}$ & secondary, reversed \\
+\texttt{embed\_gbm}       & 0.012 & 0.006 & 0.262 & 0.008 & 0.337 & secondary, null \\
+\texttt{embed\_knn}       & 0.349 & 0.335 & $1.86\times10^{-9}$ & $-0.347$ & $1.86\times10^{-9}$ & secondary, H1/H3a \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Identity-ceiling ablation and its degeneracy}
+
+The ceilings 30\%, 50\% and 70\% were intended as three levels of a trend. In
+this freeze they are effectively two. Single-linkage clustering of the 30 assay
+representatives produces 22 clusters at 0.3, and 25 clusters at both 0.5 and 0.7
+with identical membership; the resulting 0.5 and 0.7 splits are byte-identical
+for every seed. The split counts for seed 0 make the consequence concrete:
+identity 0.3 trains on 18 assays and tests on 12, while identity 0.5 and 0.7
+train on 15 and test on 15. The Page test in Table~\ref{tab:h2} therefore
+compares two distinct partitions, with the third level contributing no
+independent information. This is an ablation in the literal sense: it shows
+that the registered three-point gradient is not identifiable under the
+clustering backend, not that the identity effect is flat.
+
+\subsection{Seed behaviour}
+
+Five seeds (0--4) were run and all are reported, but for the identity and family
+schemes seeds 2--4 produce identical splits. The five seed labels therefore do
+not correspond to five independent cluster configurations for those conditions;
+the paired tests over assays remain valid, but seed-level variance is
+underestimated for the identity and family arms. Random-split seeds do differ.
+The bootstrap interval in the split table uses the seed-0 per-assay vector, a
+documented deviation from a seed-mean bootstrap.
+
+\subsection{H4 dispersion diagnostic}
+
+The dispersion component of H4 was intended to compare across-seed variance
+under random versus identity splits. With a deterministic
+\texttt{HistGradientBoostingRegressor}, the five seed labels produce identical
+fits, and the observed dispersion is numerical noise on the order of
+$10^{-14}$. The diagnostic is reported as \texttt{not\_testable}; no $p$-value
+from it is used as evidence for or against H4. The conformal coverage and width
+comparison in Table~\ref{tab:conformal} remains the valid uncertainty evidence,
+with the caveats stated there.
+
+\subsection{Not run}
+
+The following ablations were specified in the design and have no data. They are
+listed to prevent the reader from assuming they were performed:
+
+\begin{itemize}
+  \item ridge-strength grid, probe-family (ridge vs.\ MLP) swap, and
+        influence-aggregation variants (sum, max): influence was executed once
+        with $\lambda_{\text{reg}} = 1.0$, mean aggregation, no normalisation;
+  \item pooling comparison (mean vs.\ BOS) and layer sweep: only final-layer
+        mean pooling was extracted;
+  \item selection-budget curve: H6 was executed at a single budget of 1{,}000
+        rows;
+  \item equal-length-only identity subset: the clustering results are reported
+        without this sensitivity check;
+  \item model-size comparison (t6 versus t12): the t12 extraction was skipped
+        because its projected 4.38 h exceeded the 4 h calibration budget
+        (DEC-0013);
+  \item FLIP secondary benchmark: embeddings were skipped for the same budget
+        reason (DEC-0013);
+  \item any 650M-parameter model: excluded by design (DEC-0003).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Ablation status. ``Executed'' rows have records in
+\artifact{results/runs/}; ``not run'' rows have no data and support no claim.}
+\label{tab:ablations}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Factor & Status & Evidence or reason \\
+\midrule
+Model family (6 representations) & executed & \runid{RUN-0007}, \runid{RUN-0008} \\
+Identity ceiling 0.3/0.5/0.7 & executed, degenerate & 0.5/0.7 partitions identical \\
+Seeds 0--4 & executed, saturated & seeds 2--4 identical for identity/family \\
+H4 dispersion & not testable & deterministic baseline, noise $\sim10^{-14}$ \\
+Ridge grid / probe family & not run & single executed configuration \\
+Pooling / layer & not run & single extracted representation \\
+Aggregation sum/max & not run & mean aggregation only \\
+Selection budget curve & not run & budget 1{,}000 only \\
+Equal-length identity subset & not run & not computed \\
+Model size t6 vs.\ t12 & not run & t12 over 4 h budget (DEC-0013) \\
+FLIP benchmark & not run & embeddings skipped (DEC-0013) \\
+650M model & not run & excluded by design (DEC-0003) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Interpretation rule.}
+An ablation can weaken a claim but cannot strengthen it. The model-family
+sensitivity weakens any statement that leakage is a uniform property of PLMs.
+The identity degeneracy weakens the H2 test specifically. Neither is used to
+convert a failed primary hypothesis into a positive result, and no post-hoc
+threshold or model choice is introduced.

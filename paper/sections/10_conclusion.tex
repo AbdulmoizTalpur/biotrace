@@ -1,0 +1,48 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+BioTrace asked whether a cheap, accessible attribution statistic ---
+closed-form influence on a convex probe over frozen ESM-2 embeddings --- could
+do three jobs on a realistic DMS benchmark: predict which assays lose
+performance under homology control, guide training-subset selection, and
+support calibrated uncertainty under shift. The study was pre-registered, used
+a fingerprinted CPU-only freeze, reported all five seeds and treated the
+attribution quantity as a biased proxy rather than as an estimate of pretraining
+influence.
+
+The answer is no on all three jobs for the registered protocol. The primary
+model's random-versus-identity difference is in the expected direction but not
+detectable ($p = 0.284$, $\delta = 0.171$); influence concentration does not
+predict the leakage delta ($\rho = 0.253$, $p = 0.177$); guided selection does
+not beat a random budget control ($p = 0.124$, $\delta = 0.027$); and
+provenance-stratified conformal calibration improves coverage on one stratum
+while inflating interval width by more than an order of magnitude. The
+dispersion component of H4 is not testable with a deterministic baseline. These
+are reported as nulls, with the frozen thresholds unchanged.
+
+The study's positive contribution is narrower than the design hoped and more
+useful for it. The leakage signal is real but representation-dependent:
+BLOSUM62-window and ESM-2 $k$NN lose substantial performance under
+identity-controlled and held-out-group splits, while ESM-2 ridge moves in the
+opposite direction on the same splits. That reversal is not a nuisance; it shows
+that a benchmark audit which fixes one readout can reach opposite conclusions
+about leakage on identical data. Probe influence, in particular, is not a
+drop-in substitute for model-level influence, and its failure to predict the
+delta is direct evidence for that claim.
+
+Three engineering artefacts support the negative result: a fingerprinted 60k
+prefix freeze with exact equal-length identity and a documented fallback, an
+embedding extraction with verified shards, and a provenance record naming a run,
+configuration hash and dataset fingerprint for every reported number. Those
+artefacts are reusable for the follow-up analyses this paper did not run: a
+stronger primary model, an H5 target that actually collapses under identity
+control, and a calibration design with enough per-stratum rows to avoid the
+Eukaryote quantile blow-up. Until those exist, the honest summary is that
+accessible downstream influence did not earn its keep as a leakage predictor or
+selection signal in this setting, and that the measured leakage is a property
+of the readout as much as of the benchmark.
+
+That is the structure the pre-registration was built to make visible. An audit
+method should be judged by what it refuses to claim as much as by what it
+finds, and this one refuses to convert a model-dependent descriptive signal
+into a predictive or interventional success.
