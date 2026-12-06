@@ -28,7 +28,7 @@ jobs:
       - name: Install TeX Live
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends             texlive-latex-base texlive-latex-recommended texlive-latex-extra             texlive-fonts-recommended
+          sudo apt-get install -y --no-install-recommends             texlive-latex-base texlive-latex-recommended texlive-latex-extra             texlive-fonts-recommended lmodern
 
       # Same three-pass + bibtex sequence as paper/build.sh.
       - name: Build paper PDF
