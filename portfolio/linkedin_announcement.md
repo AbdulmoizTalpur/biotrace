@@ -10,6 +10,6 @@ Takeaway: leakage is a property of the benchmark, not of the architecture.
 
 Everything ran on a Ryzen 7 8840U with 32 GB RAM. Full 60k embedding extraction: 1.91 h at 7.61 unique seq/s. 222 tests passing. Four figures, eight hypothesis-test rows, one honest negative story.
 
-Repo: local build, docs and portfolio included. No preprint claims — the manuscript is still a skeleton.
+Repo: https://github.com/AbdulmoizTalpur/biotrace — code, committed results and a manuscript where every number traces to a run ID and config hash; the PDF builds automatically in CI. No preprint claims.
 
 #ProteinLanguageModels #MachineLearning #ResearchIntegrity #Bioinformatics #Reproducibility
