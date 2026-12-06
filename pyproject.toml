@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "biotrace"
+version = "0.1.0"
+description = "Reproducible attribution and auditing for biological sequence models"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "BioTrace contributors" }]
+keywords = ["bioinformatics", "interpretability", "attribution", "protein", "research"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+# Pins reflect the exact versions verified in `.venv` (see environment.yml).
+# torch is deliberately NOT a core dependency: it must come from the official
+# CPU index (`pip install torch --index-url https://download.pytorch.org/whl/cpu`)
+# so that CI and dependency-light installs stay fast and free of CUDA payloads.
+dependencies = [
+  "numpy==2.5.5",
+  "pandas==3.1.2",
+  "scipy==1.18.1",
+  "scikit-learn==1.9.1",
+  "matplotlib==3.11.2",
+  "pyyaml==6.0.4",
+  "biopython==1.88",
+  "datasets==5.2.0",
+  "transformers==5.26.0",
+]
+
+[project.optional-dependencies]
+# `pip install -e .[cpu]` still requires the CPU index; see README.
+cpu = ["torch==2.15.0+cpu"]
+dev = ["pytest==9.2.0"]
+# Heavy extras used by the science workstream; not installed by default.
+bio = ["h5py", "anndata", "scanpy"]
+
+[project.scripts]
+biotrace = "biotrace.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/biotrace/biotrace"
+Issues = "https://github.com/biotrace/biotrace/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["biotrace*"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+pythonpath = ["src", "scripts"]
+addopts = "-ra --strict-markers --strict-config"

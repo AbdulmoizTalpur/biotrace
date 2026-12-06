@@ -1,0 +1,282 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-06T03:13:24+00:00",
+  "retrieval_date": "2026-12-06",
+  "fingerprint_algorithm": "sha256 over newline-joined, path-sorted '<relative-path>:<sha256>' records from files[]",
+  "dataset_fingerprint": "a306061dc879b75f50132f95e75bac640ef8318dbd6a8d95c0a6692ef29aab95",
+  "freeze": {
+    "purpose": "Small CPU-feasible real-data freeze for BioTrace (substitution DMS + FLIP native-split semantics).",
+    "proteingym": {
+      "assays": 30,
+      "variants": 60000,
+      "per_assay_cap": 2000,
+      "taxa": {
+        "Human": 16000,
+        "Prokaryote": 16000,
+        "Eukaryote": 14000,
+        "Virus": 14000
+      },
+      "family_labels": {
+        "OrganismalFitness": 32000,
+        "Stability": 12000,
+        "Activity": 12000,
+        "Binding": 4000
+      },
+      "source_release_assays": 217,
+      "source_release_variants_approx": 2700000
+    },
+    "flip": {
+      "gb1": {
+        "rows": 2000,
+        "split_counts": {
+          "train": 1602,
+          "test": 398
+        },
+        "native_split_column": "sampled"
+      },
+      "aav": {
+        "rows": 2000,
+        "split_counts": {
+          "train": 1603,
+          "test": 397
+        },
+        "native_split_column": "sampled_split"
+      },
+      "meltome": {
+        "rows": 2000,
+        "split_counts": {
+          "train": 1787,
+          "test": 213
+        },
+        "native_split_column": "set (mixed_split.csv)"
+      }
+    },
+    "notes": [
+      "ProteinGym freeze is capped at 30 assays x first 2,000 release rows per assay (60,000 variants), not the full ~2.7M-variant release.",
+      "Multi-site ProteinGym mutants keep the full mutant string; mutant_position/mutant_aa/wt_aa describe the first substitution only.",
+      "FLIP processed tables are deterministic seeded samples (numpy default_rng seed 20241206) capped at 2,000 rows per task; native split labels are preserved.",
+      "Meltome uses the authors' cluster-based mixed_split, not a random split.",
+      "MMseqs2 is unavailable; identity clustering uses the pure-Python fallback in src/biotrace/data/homology.py."
+    ]
+  },
+  "sources": [
+    {
+      "id": "proteingym_v1.3_substitutions",
+      "name": "ProteinGym v1.3 DMS substitution benchmark (OATML-Markslab)",
+      "url": [
+        "https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/DMS_ProteinGym_substitutions.zip",
+        "https://raw.githubusercontent.com/OATML-Markslab/ProteinGym/main/reference_files/DMS_substitutions.csv",
+        "https://huggingface.co/datasets/OATML-Markslab/ProteinGym_v1/resolve/main/DMS_substitutions/train-00000-of-00005.parquet"
+      ],
+      "retrieval_date": "2026-12-06",
+      "license": "ProteinGym release/code: MIT. Individual DMS assay data retain their original publication licenses (see assays.bib in the upstream repo).",
+      "files": [
+        {
+          "path": "data/raw/proteingym/DMS_ProteinGym_substitutions.zip",
+          "sha256": "3a83766254ac9ac9984ec25cb73c6e010ea4418f5e35f143933e6b6e6473b921",
+          "bytes": 43021128
+        },
+        {
+          "path": "data/raw/proteingym/DMS_substitutions.csv",
+          "sha256": "a8f498011532a74aa9fe556a50555a75e928c5837d19c06a87592ae04049b308",
+          "bytes": 208734
+        },
+        {
+          "path": "data/raw/proteingym/DMS_substitutions_train-00000-of-00005.parquet",
+          "sha256": "878ebe8029ead3ad76e0a5d082a67d32fa504128354c306983c79035576c9ba1",
+          "bytes": 16127122,
+          "note": "HuggingFace mirror shard downloaded as a backup; not used by the committed freeze"
+        }
+      ],
+      "row_counts": {
+        "assays": 30,
+        "variants": 60000,
+        "per_assay_cap": 2000,
+        "taxa": {
+          "Human": 16000,
+          "Prokaryote": 16000,
+          "Eukaryote": 14000,
+          "Virus": 14000
+        },
+        "family_labels": {
+          "OrganismalFitness": 32000,
+          "Stability": 12000,
+          "Activity": 12000,
+          "Binding": 4000
+        },
+        "source_release_assays": 217,
+        "source_release_variants_approx": 2700000
+      },
+      "derived_files": [
+        {
+          "path": "data/processed/proteingym_assays.csv",
+          "sha256": "e5ddd970025441ae565f499fe41921f1c5f2b71a7b96327b0c3ac9f65ba974c4",
+          "bytes": 40836384
+        }
+      ]
+    },
+    {
+      "id": "flip_legacy",
+      "name": "FLIP legacy benchmark: GB1, AAV, Meltome (J-SNACKKB)",
+      "url": [
+        "https://raw.githubusercontent.com/J-SNACKKB/FLIP/main/splits/gb1/four_mutations_full_data.csv.zip",
+        "https://raw.githubusercontent.com/J-SNACKKB/FLIP/main/splits/gb1/splits.zip",
+        "https://raw.githubusercontent.com/J-SNACKKB/FLIP/main/splits/aav/full_data.csv.zip",
+        "http://data.bioembeddings.com/public/FLIP/aav/processed_data.csv",
+        "https://raw.githubusercontent.com/J-SNACKKB/FLIP/main/splits/meltome/splits.zip",
+        "https://raw.githubusercontent.com/J-SNACKKB/FLIP/main/splits/meltome/meltome_PIDE20_clusters.tsv"
+      ],
+      "retrieval_date": "2026-12-06",
+      "license": "FLIP code and modified data: AFL-3.0. GB1 underlying data: CC BY 4.0 (Wu et al. 2016). Meltome: free to use with attribution (Jarzab et al. 2020); FLIP-derived splits AFL-3.0.",
+      "files": [
+        {
+          "path": "data/raw/flip/gb1_four_mutations_full_data.csv.zip",
+          "sha256": "85692d808dcd3ae54fa2ac31f4e590858d4582369b6c7b05df299b9b6c383bff",
+          "bytes": 2659007
+        },
+        {
+          "path": "data/raw/flip/gb1_splits.zip",
+          "sha256": "00a3c3d5be56ce35adfbec838db8ff549be369525e151a6978133da34b9fd86f",
+          "bytes": 1241473,
+          "note": "Official GB1 split archive; the freeze reads native split columns from four_mutations_full_data.csv"
+        },
+        {
+          "path": "data/raw/flip/aav_full_data.csv.zip",
+          "sha256": "bd9d2d8c984a44491c7cc33c6d42cb0aa6d395e74336475ddcc83aca9c7586af",
+          "bytes": 13269236
+        },
+        {
+          "path": "data/raw/flip/aav_processed_data.csv",
+          "sha256": "8067909fe48f5b9f7d6f2f0a673146b603553ca9b617ddb8f99bd85270e26260",
+          "bytes": 84764,
+          "note": "Small AAV processed table; not used because it lacks native split labels"
+        },
+        {
+          "path": "data/raw/flip/meltome_splits.zip",
+          "sha256": "6da88cb6f699f814054a998e7b2a5c6796a6907de391f50aa156a5b4c1ed7152",
+          "bytes": 28611335
+        },
+        {
+          "path": "data/raw/flip/meltome_PIDE20_clusters.tsv",
+          "sha256": "681bfa23a56c3faf8c8e380ddbb66efc19bbbe22e28e3e58fdc32ba3ccdd3866",
+          "bytes": 8625975,
+          "note": "Precomputed MMseqs2 20% clusters released with FLIP Meltome"
+        }
+      ],
+      "row_counts": {
+        "gb1": {
+          "rows": 2000,
+          "split_counts": {
+            "train": 1602,
+            "test": 398
+          },
+          "native_split_column": "sampled"
+        },
+        "aav": {
+          "rows": 2000,
+          "split_counts": {
+            "train": 1603,
+            "test": 397
+          },
+          "native_split_column": "sampled_split"
+        },
+        "meltome": {
+          "rows": 2000,
+          "split_counts": {
+            "train": 1787,
+            "test": 213
+          },
+          "native_split_column": "set (mixed_split.csv)"
+        }
+      },
+      "derived_files": [
+        {
+          "path": "data/processed/flip_gb1.csv",
+          "sha256": "15ffc4bb6128ee320dd246336aa173e6afde293ae33653f2e1119ffb00320be5",
+          "bytes": 739057
+        },
+        {
+          "path": "data/processed/flip_aav.csv",
+          "sha256": "f81fbb1c35ecdb3ed8639c85ff1b32d5ee00d8d21c77f5695d691b34c1ddcd3e",
+          "bytes": 1718667
+        },
+        {
+          "path": "data/processed/flip_meltome.csv",
+          "sha256": "dc91edf082f667c3f9cd354200d83f3fba815366027879bc6f9b3d4a38de51fe",
+          "bytes": 1295111
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "data/raw/proteingym/DMS_ProteinGym_substitutions.zip",
+      "sha256": "3a83766254ac9ac9984ec25cb73c6e010ea4418f5e35f143933e6b6e6473b921",
+      "bytes": 43021128
+    },
+    {
+      "path": "data/raw/proteingym/DMS_substitutions.csv",
+      "sha256": "a8f498011532a74aa9fe556a50555a75e928c5837d19c06a87592ae04049b308",
+      "bytes": 208734
+    },
+    {
+      "path": "data/raw/proteingym/DMS_substitutions_train-00000-of-00005.parquet",
+      "sha256": "878ebe8029ead3ad76e0a5d082a67d32fa504128354c306983c79035576c9ba1",
+      "bytes": 16127122,
+      "note": "HuggingFace mirror shard downloaded as a backup; not used by the committed freeze"
+    },
+    {
+      "path": "data/raw/flip/gb1_four_mutations_full_data.csv.zip",
+      "sha256": "85692d808dcd3ae54fa2ac31f4e590858d4582369b6c7b05df299b9b6c383bff",
+      "bytes": 2659007
+    },
+    {
+      "path": "data/raw/flip/gb1_splits.zip",
+      "sha256": "00a3c3d5be56ce35adfbec838db8ff549be369525e151a6978133da34b9fd86f",
+      "bytes": 1241473,
+      "note": "Official GB1 split archive; the freeze reads native split columns from four_mutations_full_data.csv"
+    },
+    {
+      "path": "data/raw/flip/aav_full_data.csv.zip",
+      "sha256": "bd9d2d8c984a44491c7cc33c6d42cb0aa6d395e74336475ddcc83aca9c7586af",
+      "bytes": 13269236
+    },
+    {
+      "path": "data/raw/flip/aav_processed_data.csv",
+      "sha256": "8067909fe48f5b9f7d6f2f0a673146b603553ca9b617ddb8f99bd85270e26260",
+      "bytes": 84764,
+      "note": "Small AAV processed table; not used because it lacks native split labels"
+    },
+    {
+      "path": "data/raw/flip/meltome_splits.zip",
+      "sha256": "6da88cb6f699f814054a998e7b2a5c6796a6907de391f50aa156a5b4c1ed7152",
+      "bytes": 28611335
+    },
+    {
+      "path": "data/raw/flip/meltome_PIDE20_clusters.tsv",
+      "sha256": "681bfa23a56c3faf8c8e380ddbb66efc19bbbe22e28e3e58fdc32ba3ccdd3866",
+      "bytes": 8625975,
+      "note": "Precomputed MMseqs2 20% clusters released with FLIP Meltome"
+    },
+    {
+      "path": "data/processed/proteingym_assays.csv",
+      "sha256": "e5ddd970025441ae565f499fe41921f1c5f2b71a7b96327b0c3ac9f65ba974c4",
+      "bytes": 40836384
+    },
+    {
+      "path": "data/processed/flip_gb1.csv",
+      "sha256": "15ffc4bb6128ee320dd246336aa173e6afde293ae33653f2e1119ffb00320be5",
+      "bytes": 739057
+    },
+    {
+      "path": "data/processed/flip_aav.csv",
+      "sha256": "f81fbb1c35ecdb3ed8639c85ff1b32d5ee00d8d21c77f5695d691b34c1ddcd3e",
+      "bytes": 1718667
+    },
+    {
+      "path": "data/processed/flip_meltome.csv",
+      "sha256": "dc91edf082f667c3f9cd354200d83f3fba815366027879bc6f9b3d4a38de51fe",
+      "bytes": 1295111
+    }
+  ]
+}

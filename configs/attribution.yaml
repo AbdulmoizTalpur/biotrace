@@ -1,0 +1,58 @@
+# Attribution, selection and leakage configuration (BT-P5-ATTR).
+#
+# The default synthetic smoke config lives here; real embeddings/sequences come
+# from the frozen data + embed freeze supplied by the orchestrator.  Do not run
+# EXP-0000 on real data until that freeze exists (DEC-0009, DEC-0011).
+#
+# Config keys are consumed by:
+#   src/biotrace/attribution/influence.py  (influence)
+#   src/biotrace/attribution/knn_attr.py   (knn)
+#   src/biotrace/attribution/select.py     (selection)
+#   src/biotrace/eval/leakage.py           (leakage)
+#   scripts/run_attribution.py             (exp0000)
+
+method: closed_form_influence   # closed_form_influence | knn (integrated_gradients retired)
+output_dir: results/runs
+save_raw: true
+seed: 0
+
+influence:
+  lambda_reg: 0.01              # L2 strength for the probe Hessian
+  aggregation: mean             # mean | sum | max over test points
+  normalise: true               # divide by the largest aggregated value
+
+knn:
+  k: 5
+  metric: euclidean
+
+selection:
+  strategy: diverse_top         # top | bottom | random | diverse_top
+  seed: 0
+  diversity_weight: 1.0
+
+leakage:
+  backend: auto                 # auto | biopython | python
+  chunk_size: 256
+  warn_threshold: 5000000       # emit RuntimeWarning above this many pairs
+
+exp0000:
+  dataset_label: SYNTHETIC
+  n_train: 60
+  n_test: 40
+  n_features: 16
+  data_seed: 0
+  lambda_reg: 0.001
+  aggregation: mean
+  normalise: true
+  top_k: 10
+  stability_seeds: [0, 1, 2, 3, 4]
+  stability_fraction: 0.8
+  leakage_sequences:
+    train: 8
+    test: 6
+    length: 24
+    sequence_seed: 7
+  gate:
+    min_spearman_loo: 0.90      # pre-registered before observing the run
+    min_top_k_overlap: 0.60
+    min_seed_stability: 0.50

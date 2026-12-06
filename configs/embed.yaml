@@ -1,0 +1,44 @@
+# ESM-2 embedding extraction (BT-P3-EMBED)
+#
+# Flat keys are merged over `biotrace.config.DEFAULTS["embed"]`; unknown keys are
+# ignored by the loader but kept here as documentation for the calibration gate.
+
+# Workhorse checkpoint: 6 layers, 320-dim.  Tests/calibration use this one.
+model_name: facebook/esm2_t6_8M_UR50D
+# Subset-only checkpoint (12 layers, 480-dim).  Do not use for the full sweep.
+model_name_subset: facebook/esm2_t12_35M_UR50D
+# Explicitly forbidden: any 650M-or-larger ESM-2 checkpoint (CPU budget).
+forbidden_models:
+  - facebook/esm2_t33_650M_UR50D
+  - facebook/esm2_t36_3B_UR50D
+  - facebook/esm2_t48_15B_UR50D
+
+# Hidden-state index (0 = token embeddings, -1 = final block) or "all".
+layer: -1
+# Pooling over residue tokens ("mean", specials masked) or BOS token ("cls").
+pooling: mean
+pooling_options: [mean, cls]
+batch_size: 8
+# Truncate sequences longer than this many tokens (BOS/EOS included); rows are
+# never dropped, and the number truncated is logged as a warning.
+max_length: 1024
+device: cpu
+torch_dtype: float32
+# Cap torch intra-op threads; set explicitly by scripts/calibrate_embed.py.
+num_threads: 16
+cache_dir: data/cache/embeddings
+seed: 0
+
+calibration:
+  # Synthetic sample with a realistic domain length distribution (amino acids).
+  sample_size: 200
+  mean_length: 300
+  length_sd: 75
+  min_length: 50
+  max_length: 800
+  target_sequences: 60000
+  # Hard gate: projected wall-clock for `target_sequences` must not exceed this.
+  budget_hours: 4.0
+  warmup_sequences: 4
+  output: results/runs/embed_calibration.json
+  seed: 0

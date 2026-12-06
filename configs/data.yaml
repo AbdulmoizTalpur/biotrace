@@ -1,0 +1,103 @@
+# BioTrace data configuration
+#
+# Single source of truth for the committed data freeze. Downstream results must
+# record manifest.dataset_fingerprint; assert it with
+#     from biotrace.data.manifest import assert_fingerprint
+#     assert_fingerprint(config["dataset_fingerprint"])
+#
+# This is a deliberately small, CPU-feasible freeze (30 ProteinGym assays x
+# 2,000 variants + 2,000 rows per FLIP task). It is NOT the full ProteinGym
+# release (~2.7M variants / 217 assays). Scale claims must be adjusted to the
+# counts recorded here and in data/manifest.json.
+
+version: 1
+manifest: data/manifest.json
+dataset_fingerprint: a306061dc879b75f50132f95e75bac640ef8318dbd6a8d95c0a6692ef29aab95
+
+retrieval_date: "2026-12-06"
+raw_dir: data/raw
+interim_dir: data/interim
+processed_dir: data/processed
+
+sources:
+  proteingym:
+    release: v1.3
+    benchmark: DMS substitutions only (indels excluded)
+    urls:
+      - https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/DMS_ProteinGym_substitutions.zip
+      - https://raw.githubusercontent.com/OATML-Markslab/ProteinGym/main/reference_files/DMS_substitutions.csv
+      - https://huggingface.co/datasets/OATML-Markslab/ProteinGym_v1/resolve/main/DMS_substitutions/train-00000-of-00005.parquet
+    license: "MIT (release/code); individual assays retain source-publication licenses"
+    freeze:
+      assays: 30
+      variants: 60000
+      per_assay_cap: 2000
+      selection: "assays with >=2000 variants, round-robin across Human/Prokaryote/Eukaryote/Virus, sorted by DMS_id"
+      row_sampling: "first 2000 rows of each official release CSV (deterministic)"
+      mutant_parsing: "leftmost substitution populates mutant_position/mutant_aa/wt_aa; full string kept in mutant"
+    columns:
+      assay_id: ProteinGym DMS_id
+      sequence: mutated full protein sequence
+      score: ProteinGym DMS_score
+      organism: source_organism
+      family_label: coarse_selection_type (functional-family proxy)
+  flip:
+    scope: [gb1, aav, meltome]
+    urls:
+      - https://raw.githubusercontent.com/J-SNACKKB/FLIP/main/splits/gb1/four_mutations_full_data.csv.zip
+      - https://raw.githubusercontent.com/J-SNACKKB/FLIP/main/splits/gb1/splits.zip
+      - https://raw.githubusercontent.com/J-SNACKKB/FLIP/main/splits/aav/full_data.csv.zip
+      - http://data.bioembeddings.com/public/FLIP/aav/processed_data.csv
+      - https://raw.githubusercontent.com/J-SNACKKB/FLIP/main/splits/meltome/splits.zip
+      - https://raw.githubusercontent.com/J-SNACKKB/FLIP/main/splits/meltome/meltome_PIDE20_clusters.tsv
+    license: "AFL-3.0 (FLIP code/modified data); GB1 underlying data CC BY 4.0; Meltome free with attribution"
+    freeze:
+      rows_per_task: 2000
+      row_sampling: "seeded numpy default_rng(20241206) sample of rows with a native split label"
+      native_splits:
+        gb1: sampled            # random 80/20
+        aav: sampled_split      # random
+        meltome: "set from mixed_split.csv"  # author cluster/homology split
+    columns:
+      sequence: amino-acid sequence
+      score: target (fitness or melting temperature)
+      split_label: train | val | test (normalised from the release)
+      family_label: task name (GB1 | AAV | Meltome)
+
+splits:
+  schemes: [random, identity, family]
+  fractions:
+    train: 0.70
+    val: 0.15
+    test: 0.15
+  default_seed: 20241206
+  identity:
+    thresholds: [0.3, 0.5, 0.7]
+    default_threshold: 0.5
+    method: "single-linkage; exact positional (ungapped) identity for equal-length sequences; approximate k-mer identity Dice**(1/k) for unequal lengths"
+    backend: "pure Python/NumPy fallback (MMseqs2 not installed; Windows support uncertain)"
+    complexity: "O(n^2) pair comparisons; intended for <=5000 sequences"
+    limits: "equal-length comparisons are exact and vectorised; cross-length comparisons use a documented k-mer estimate, not gapped alignment"
+    caveat: "variants of one ProteinGym assay are near-identical and collapse to one cluster; pool sequences across assays for an identity split"
+  family:
+    group_column: family_label
+    semantics: "whole functional families (ProteinGym coarse_selection_type) or FLIP task names held out"
+  random:
+    semantics: "seeded row-level permutation"
+  native_flip_splits:
+    note: "flip.load_benchmark returns the authors' native split_label; make_split(..., scheme='identity') can be applied on top for a stricter cluster-disjoint control."
+
+homology:
+  mmseqs2_available: false
+  fallback_module: src/biotrace/data/homology.py
+  exact_identity_equal_length: true
+  unequal_length_method: "clustering uses k-mer Dice**(1/k) estimate; pairwise_identity() uses difflib.SequenceMatcher"
+
+integrity:
+  required_columns: [sequence, score]
+  checks:
+    - row count
+    - per-column NaN counts
+    - duplicate sequence count
+    - finite score range
+    - hard failures for empty tables, missing columns, non-finite scores

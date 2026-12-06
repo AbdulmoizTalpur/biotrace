@@ -1,0 +1,41 @@
+# Probe configuration for EXP-0007 / attribution validity gate (DEC-0005, DEC-0009).
+# SYNTHETIC smoke runs use this file; real embeddings come from exp_embed config.
+# Frozen statistical thresholds live in DECISIONS.md, not here.
+
+probe:
+  kind: ridge              # ridge | mlp
+  alpha: 1.0               # L2 strength shared by Ridge and MLPRegressor
+  standardize: true        # StandardScaler fitted on train only
+  hidden_layer_sizes: [64, 32]
+  max_iter: 2000
+  learning_rate_init: 0.001
+  tol: 0.000001
+
+seeds: [0, 1, 2, 3, 4]     # DEC-0005: five training seeds, report all
+
+baselines:
+  kinds:
+    - onehot_ridge
+    - kmer_gbm
+    - blosum62_window
+    - embed_ridge
+    - embed_gbm
+    - embed_knn
+
+metrics:
+  primary: spearman_rho
+  aggregate: mean_rho
+  bootstrap:
+    n: 10000
+    seed: 0
+    confidence: 0.95
+  paired_test:
+    method: wilcoxon_signed_rank
+    alternative: two-sided
+    effect_size: cliffs_delta
+    alpha: 0.05
+
+conformal:
+  alpha: 0.1               # nominal 90% coverage
+  min_stratum_size: 10     # smaller strata dropped -> global fallback
+  group_col: provenance_id # e.g. identity stratum / provenance label

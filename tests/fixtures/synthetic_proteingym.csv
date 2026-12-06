@@ -1,0 +1,9 @@
+assay_id,dms_id,sequence,target_seq,mutant,mutant_position,mutant_aa,wt_aa,score,score_bin,organism,taxon,family_label,source_file
+SYNTH_A,SYNTH_A,MKTIIALCAG,MKTIIALCAG,A2C,2,C,A,0.5,1,Synthetic organism A,Bacteria,Stability,SYNTH_A.csv
+SYNTH_A,SYNTH_A,MKTIIALCAG,MKTIIALCAG,K3D,3,D,K,0.1,0,Synthetic organism A,Bacteria,Stability,SYNTH_A.csv
+SYNTH_A,SYNTH_A,MKTIIALCAG,MKTIIALCAG,T4E,4,E,T,1.2,1,Synthetic organism A,Bacteria,Stability,SYNTH_A.csv
+SYNTH_A,SYNTH_A,MKTIIALCAG,MKTIIALCAG,I5F,5,F,I,-0.3,0,Synthetic organism A,Bacteria,Stability,SYNTH_A.csv
+SYNTH_B,SYNTH_B,MKTIIALCAG,MKTIIALCAG,L7P,7,P,L,0.9,1,Synthetic organism B,Virus,Activity,SYNTH_B.csv
+SYNTH_B,SYNTH_B,MKTIIALCAG,MKTIIALCAG,C8G,8,G,C,0.2,0,Synthetic organism B,Virus,Activity,SYNTH_B.csv
+SYNTH_B,SYNTH_B,MKTIIALCAG,MKTIIALCAG,A9H,9,H,A,1.5,1,Synthetic organism B,Virus,Activity,SYNTH_B.csv
+SYNTH_B,SYNTH_B,MKTIIALCAG,MKTIIALCAG,G10W,10,W,G,-1.1,0,Synthetic organism B,Virus,Activity,SYNTH_B.csv
